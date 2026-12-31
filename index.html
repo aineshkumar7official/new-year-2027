@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1530">
+  <meta name="description" content="A New Year 2027 greeting, made just for you.">
+  <title>Happy New Year 2027!</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Decorative background, hidden from screen readers -->
+  <canvas id="snow" class="snow" aria-hidden="true"></canvas>
+  <svg class="drifts" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+    <path class="drift-back" d="M0 90 C200 20 380 40 600 95 S1000 130 1200 50 V200 H0 Z"/>
+    <path class="drift-front" d="M0 140 C260 170 420 80 700 125 S1060 170 1200 115 V200 H0 Z"/>
+  </svg>
+
+  <main>
+    <!-- Main canvas: always on the page, waiting behind the popup -->
+    <section id="stage" class="stage">
+      <canvas id="scene" class="scene" role="img" aria-label="Your view down an arrow, with a target far across a snowy field. Drag to aim, then pull back and let go."></canvas>
+
+      <h1 id="stage-title" class="hello" tabindex="-1" aria-live="polite">Drag to aim at the target</h1>
+
+      <!-- Empty space that script.js measures to place the bow and target -->
+      <div id="range" class="range"></div>
+
+      <!-- Shows the status: Not Ready, Launch, then Replay after the hit -->
+      <button id="launch" class="button" type="button" aria-disabled="true">Not Ready</button>
+    </section>
+
+    <!-- The finale. Step 4 will show this with the fireworks.
+         It is the only place the special name font appears, as a surprise -->
+    <section id="finale-screen" class="card" hidden>
+      <h1 class="greeting">
+        <span class="name" data-guest-name></span>
+        <span class="message">Happy New Year <span class="year">2027!</span></span>
+      </h1>
+    </section>
+  </main>
+
+  <!-- Popup. A <dialog> keeps taps and keyboard focus inside it for us -->
+  <dialog id="popup" class="popup">
+    <!-- Step 1: skipped when the link already has a name -->
+    <form id="name-step" class="panel" novalidate hidden>
+      <h2 id="name-title" class="title">Enter your name</h2>
+
+      <div class="field">
+        <input id="name-input" class="input" type="text" maxlength="30" required
+               autocomplete="given-name" autocapitalize="words" spellcheck="false"
+               enterkeyhint="next" aria-labelledby="name-title" aria-describedby="name-error">
+        <p id="name-error" class="error" role="alert"></p>
+      </div>
+
+      <button class="button" type="submit">Next</button>
+    </form>
+
+    <!-- Step 2: optional resolution -->
+    <form id="resolution-step" class="panel" novalidate hidden>
+      <h2 id="resolution-title" class="hello" tabindex="-1">Hi <span data-guest-name></span>!</h2>
+
+      <div class="field">
+        <label for="resolution-input">What's your New Year's resolution? <span class="optional">(optional)</span></label>
+        <input id="resolution-input" class="input" type="text" maxlength="100"
+               autocomplete="off" enterkeyhint="go" aria-describedby="resolution-note">
+        <p id="resolution-note" class="note">Only you will see this.</p>
+      </div>
+
+      <button class="button" type="submit">Continue</button>
+    </form>
+  </dialog>
+
+  <!-- Design preview switcher: only appears when the link has ?preview -->
+  <nav id="preview-bar" class="preview-bar" aria-label="Preview" hidden>
+    <button type="button" data-view="name">Name</button>
+    <button type="button" data-view="resolution">Resolution</button>
+    <button type="button" data-view="canvas">Canvas</button>
+  </nav>
+</body>
+</html>
