@@ -1,7 +1,7 @@
 # FRONTEND_GUIDELINES
 
 ## Theme
-Sparkly, winter, celebrartion
+Sparkly, winter, celebration
 
 ## Colors
 - Background: deep navy #0B1530
