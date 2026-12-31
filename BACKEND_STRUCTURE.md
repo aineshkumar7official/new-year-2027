@@ -1,5 +1,5 @@
 # BACKEND_STRUCTURE
 
 ## Version 1
+No backend. Nothing is stored
 
-## Version 2 tracker idea
