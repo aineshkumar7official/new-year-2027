@@ -4,7 +4,7 @@
 HTML,CSS,JavaScript
 
 ## Libraries
-No JavaScript libraries. Cinzel Decorative and Quicksand from Google Fonts, plus Pesta Tahun Baru for names.
+No JavaScript libraries. Cinzel Decorative, Quicksand and Pesta Tahun Baru for names from the fonts folder.
 
 ## Hosting
 Github Pages

@@ -1,0 +1,486 @@
+/* ---------- Fonts (exact file names from /fonts) ---------- */
+@font-face {
+  font-family: "Pesta Tahun Baru";
+  src: url("fonts/PestaTahunBaru-ALZjm.ttf") format("truetype");
+  font-display: swap;
+  /* Letters only, so numbers and symbols fall back to Cinzel Decorative */
+  unicode-range: U+20, U+41-5A, U+61-7A, U+C0-D6, U+D8-F6, U+F8-FF,
+    U+152-153, U+160-161, U+178, U+17D-17E;
+}
+
+@font-face {
+  font-family: "Cinzel Decorative";
+  src: url("fonts/CinzelDecorative-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Quicksand";
+  src: url("fonts/Quicksand-VariableFont_wght.ttf") format("truetype");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* ---------- Theme (from FRONTEND_GUIDELINES.md) ---------- */
+:root {
+  --navy: #0B1530;
+  --snow: #F5F9FF;
+  --ice: #8FD8FF;
+  --gold: #FFD166;
+
+  --font-name: "Pesta Tahun Baru", "Cinzel Decorative", serif;
+  --font-greeting: "Cinzel Decorative", serif;
+  --font-text: "Quicksand", sans-serif;
+}
+
+/* ---------- Page ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Beats "display: flex", so hidden screens really are hidden */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh; /* fits phones even while the address bar is showing */
+  display: grid;
+  background: var(--navy);
+  color: var(--snow);
+  font-family: var(--font-text);
+}
+
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1; /* falls in front of the scene, behind the text */
+  pointer-events: none;
+}
+
+.drifts {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  height: 16vh;
+  pointer-events: none;
+}
+
+.drift-back  { fill: rgb(143 216 255 / 0.10); }
+.drift-front { fill: rgb(143 216 255 / 0.16); }
+
+/* ---------- Greeting (phone sizes; clamp() grows them for desktop) ---------- */
+main {
+  position: relative; /* keeps the text above the snow */
+  min-width: 0;
+  display: grid;
+}
+
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem 16vh;
+  text-align: center;
+}
+
+/* Regular font here: the special name font is saved for the finale */
+.hello {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.greeting {
+  width: 100%;
+  margin: 0;
+  font-weight: 400;
+}
+
+.hello:focus {
+  outline: none; /* focused only so screen readers announce the new screen */
+}
+
+.name,
+.message {
+  display: block;
+}
+
+.name {
+  padding: 0.32em 0.15em 0; /* room for the stars above the letters */
+  font-family: var(--font-name);
+  font-size: clamp(5rem, 26vw, 13rem);
+  line-height: 1.1;
+  text-wrap: balance;
+  text-shadow: 0 0 0.3em rgb(143 216 255 / 0.45);
+}
+
+.message {
+  font-family: var(--font-greeting);
+  font-size: clamp(1.5rem, 1rem + 2.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.year {
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+/* ---------- Main canvas ---------- */
+.stage {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 1.25rem max(2rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Text and button sit in front of the canvas */
+.stage > :not(.scene),
+.card {
+  position: relative;
+  z-index: 2;
+}
+
+.range {
+  flex: 1;
+  width: 100%;
+  min-height: 170px;
+  margin-top: 1rem;
+}
+
+.stage .button {
+  margin-top: 1rem;
+}
+
+.stage {
+  touch-action: none; /* dragging pulls the bow instead of scrolling */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage[data-phase="ready"] {
+  cursor: grab;
+}
+
+.stage[data-phase="ready"]:active {
+  cursor: grabbing;
+}
+
+/* One line, so changing the instruction never moves the scene */
+.stage .hello {
+  font-size: clamp(1.25rem, 1.05rem + 1.2vw, 2.25rem);
+  white-space: nowrap;
+}
+
+/* Status: not aimed yet */
+.stage[data-phase="ready"][data-aligned="false"] .button {
+  background: #2A3A66;
+  outline: 1.5px solid rgb(143 216 255 / 0.55);
+  box-shadow: none;
+  color: #C3D3EA;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Status: aimed and ready to fire */
+.stage[data-phase="ready"][data-aligned="true"] .button {
+  animation: ready-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes ready-pulse {
+  to {
+    box-shadow: 0 0 54px rgb(255 209 102 / 0.9);
+  }
+}
+
+/* Nothing in the way while the arrow flies */
+.stage[data-phase="flying"] > :not(.scene) {
+  visibility: hidden;
+}
+
+/* Secondary style, for Replay */
+.stage[data-phase="hit"] .button {
+  border: 1.5px solid var(--ice);
+  background: rgb(11 21 48 / 0.85);
+  box-shadow: none;
+  color: var(--snow);
+  font-family: var(--font-text);
+}
+
+/* ---------- Popup ---------- */
+.popup {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 1.25rem;
+  border: 0;
+  overflow: auto;
+  background: rgb(5 10 26 / 0.72); /* dims the canvas behind */
+  color: var(--snow);
+  opacity: 0;
+  transition: opacity 0.35s ease, display 0.35s allow-discrete, overlay 0.35s allow-discrete;
+}
+
+.popup[open] {
+  display: grid;
+  opacity: 1;
+}
+
+@starting-style {
+  .popup[open] {
+    opacity: 0;
+  }
+}
+
+.popup::backdrop {
+  background: none;
+}
+
+.panel {
+  width: 100%;
+  max-width: 27rem;
+  min-width: 0;
+  margin: auto; /* centered, and still scrollable on short screens */
+  padding: 1.75rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid rgb(143 216 255 / 0.4);
+  border-radius: 24px;
+  background: #132046;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  text-align: center;
+}
+
+.panel .button {
+  margin-top: 1.5rem;
+}
+
+.field {
+  width: 100%;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-greeting);
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.field {
+  margin-top: 1.25rem;
+  text-align: left;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.optional {
+  color: var(--ice);
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid rgb(143 216 255 / 0.6);
+  border-radius: 14px;
+  background: rgb(11 21 48 / 0.8);
+  color: var(--snow);
+  font: 500 1.0625rem var(--font-text); /* 16px or more stops iPhones zooming in */
+}
+
+.input:focus-visible {
+  border-color: var(--ice);
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--gold);
+}
+
+.note,
+.error {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.note {
+  color: var(--ice);
+}
+
+.error {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.error:empty {
+  display: none;
+}
+
+/* ---------- Main button ---------- */
+.button {
+  min-height: 56px;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+  padding: 0.75rem 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--navy);
+  font-family: var(--font-greeting);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 0 28px rgb(255 209 102 / 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Only for devices with a real hover, so it doesn't stick after a tap */
+@media (hover: hover) {
+  .button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 44px rgb(255 209 102 / 0.65);
+  }
+}
+
+.button:active {
+  transform: scale(0.97);
+}
+
+.button:focus-visible,
+.stage[data-phase="ready"][data-aligned="false"] .button:focus-visible {
+  outline: 3px solid var(--ice);
+  outline-offset: 4px;
+}
+
+/* ---------- Phones held sideways ---------- */
+@media (max-height: 480px) {
+  .card {
+    padding-block: 1rem;
+  }
+
+  .name {
+    font-size: clamp(4rem, 30vh, 8rem);
+  }
+
+  /* Smaller here, so everything fits */
+  .stage {
+    padding-block: 0.75rem;
+  }
+
+  .hello,
+  .title {
+    font-size: 1.375rem;
+  }
+
+  .range {
+    margin-top: 0;
+  }
+
+  .popup {
+    padding-block: 0.5rem;
+  }
+
+  .panel {
+    padding-block: 1rem;
+  }
+
+  .title {
+    margin-bottom: 0;
+  }
+
+  .field {
+    margin-top: 0.5rem;
+  }
+
+  .stage .button,
+  .panel .button,
+  .button {
+    margin-top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage[data-phase="ready"][data-aligned="true"] .button {
+    animation: none;
+  }
+
+  .button,
+  .popup {
+    transition: none;
+  }
+}
+
+/* ---------- Preview switcher (only with ?preview) ---------- */
+.preview-bar {
+  position: fixed;
+  top: 0.5rem;
+  left: 50%;
+  translate: -50%;
+  z-index: 3;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--snow);
+}
+
+.preview-bar button {
+  min-height: 36px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--navy);
+  font: 700 0.8125rem var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.preview-bar button[aria-pressed="true"] {
+  background: var(--navy);
+  color: var(--snow);
+}
+
+/* Leaves room for the switcher so it doesn't cover anything */
+.previewing .stage,
+.previewing .popup {
+  padding-top: 4rem;
+}
