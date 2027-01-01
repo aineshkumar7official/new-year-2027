@@ -1,3 +1,17 @@
+// ---------- Settings ----------
+
+// SITE_URL: the general link that the Share button sends. Paste it between the quotes,
+// starting with https://. While it is empty, Share uses the address of the page you
+// have open, without the name.
+const SITE_URL = "";
+
+// LINKTREE_URL: where "All my links" at the bottom of the final page goes.
+// Leave it empty ("") to hide that link.
+const LINKTREE_URL = "https://linktr.ee/akpursuitsofficial";
+
+// The short message sent together with SITE_URL
+const SHARE_MESSAGE = "Happy New Year 2027! Here is a little surprise for you:";
+
 // ---------- Color themes ----------
 
 // Every color on the page is written in its Gold version, then shifted to the chosen
@@ -265,6 +279,7 @@ const nameInput = document.getElementById("name-input");
 const nameError = document.getElementById("name-error");
 const resolutionStep = document.getElementById("resolution-step");
 const colorStep = document.getElementById("color-step");
+const actions = document.getElementById("actions");
 const colorCorner = document.getElementById("color-corner");
 const colorButton = document.getElementById("color-button");
 const colorHint = document.getElementById("color-hint");
@@ -1711,8 +1726,7 @@ function drawWorld(view) {
 
 // The clips come from sounds.js. Browsers only allow sound after a tap or key press.
 const muteButton = document.getElementById("mute");
-const pauseButton = document.getElementById("pause");
-const sound = { context: null, master: null, clips: {}, muted: false, paused: false, whoosh: null, scratch: null, power: null, music: null, song: null, playing: new Set() };
+const sound = { context: null, master: null, clips: {}, muted: false, whoosh: null, scratch: null, power: null, music: null, song: null, playing: new Set() };
 
 function setUpSound() {
   const Context = window.AudioContext || window.webkitAudioContext;
@@ -1744,7 +1758,7 @@ function setUpSound() {
 function wakeSound() {
   if (navigator.userActivation?.isActive === false) return; // some keys, like Escape, do not count
   if (!sound.context) setUpSound();
-  if (sound.context && sound.context.state !== "running" && !document.hidden && !sound.paused) sound.context.resume().catch(() => {});
+  if (sound.context && sound.context.state !== "running" && !document.hidden) sound.context.resume().catch(() => {});
 }
 for (const type of ["pointerup", "click", "keydown"]) document.addEventListener(type, wakeSound, true);
 
@@ -1752,7 +1766,7 @@ for (const type of ["pointerup", "click", "keydown"]) document.addEventListener(
 document.addEventListener("visibilitychange", () => {
   if (!sound.context) return;
   if (document.hidden) sound.context.suspend().catch(() => {});
-  else if (!sound.paused) sound.context.resume().catch(() => {});
+  else sound.context.resume().catch(() => {});
 });
 
 const canPlay = (name) => sound.context?.state === "running" && sound.clips[name].length > 0;
@@ -1970,28 +1984,16 @@ function stopSounds() {
 // A quick fade, so nothing clicks
 function updateVolume() {
   if (!sound.context) return;
-  sound.master.gain.setTargetAtTime(sound.muted || sound.paused ? 0 : 1, sound.context.currentTime, 0.02);
+  sound.master.gain.setTargetAtTime(sound.muted ? 0 : 1, sound.context.currentTime, 0.02);
 }
 
 muteButton.addEventListener("click", () => {
   sound.muted = !sound.muted;
-  muteButton.setAttribute("aria-pressed", String(sound.muted));
+  muteButton.dataset.muted = sound.muted;
+  muteButton.setAttribute("aria-label", sound.muted ? "Unmute sound" : "Mute sound");
+  document.getElementById("mute-label").textContent = sound.muted ? "Unmute" : "Mute";
   updateVolume();
 });
-
-// Pausing freezes the music and fireworks sounds where they are, and playing picks
-// them up from the same spot. (Muting only hides the sound while it carries on.)
-function setPaused(paused) {
-  sound.paused = paused;
-  pauseButton.dataset.paused = paused;
-  pauseButton.setAttribute("aria-label", paused ? "Play sound" : "Pause sound");
-  updateVolume();
-  if (!sound.context) return;
-  if (!paused) sound.context.resume().catch(() => {});
-  else setTimeout(() => sound.paused && sound.context.suspend().catch(() => {}), 120);
-}
-
-pauseButton.addEventListener("click", () => setPaused(!sound.paused));
 
 // ---------- Aiming and launching ----------
 
@@ -2010,6 +2012,7 @@ let trailDebt = 0; // part of a sparkle still owed, so all screens get the same 
 function setPhase(phase) {
   shot.phase = phase;
   stage.dataset.phase = phase;
+  actions.dataset.phase = phase; // the final page shows all the buttons
   updateColorCorner();
 }
 
@@ -2692,7 +2695,6 @@ function startFinale() {
   finaleResolution.hidden = !guest.resolution;
   finaleResolution.querySelector("span").textContent = guest.resolution;
   finale.hidden = false;
-  pauseButton.hidden = false;
   fitNames();
   fitPanel();
   finaleTitle.focus({ preventScroll: true });
@@ -2714,8 +2716,6 @@ function startFinale() {
 
 function endFinale() {
   closeColorMenu();
-  pauseButton.hidden = true;
-  if (sound.paused) setPaused(false);
   writer.active = false;
   pen.setTransform(1, 0, 0, 1, 0, 0);
   pen.clearRect(0, 0, writerCanvas.width, writerCanvas.height);
@@ -2729,7 +2729,7 @@ window.addEventListener("resize", () => {
   fitPanel();
 });
 
-// ---------- Colors: a popup step, then a button in the corner ----------
+// ---------- Colors: a popup step, then a button at the bottom ----------
 
 const colorLists = document.querySelectorAll(".color-list"); // the popup step has its own
 
@@ -2797,6 +2797,7 @@ function markColor(name) {
     if (chosen) colorButton.style.setProperty("--swatch", option.style.getPropertyValue("--swatch"));
   }
   colorButton.setAttribute("aria-label", `Change color, now ${name}`);
+  colorButton.dataset.color = name;
 }
 markColor("Gold");
 
@@ -2833,7 +2834,7 @@ function updateColorCorner() {
   colorCorner.hidden = !visible;
 }
 
-// "Change color here", for a few seconds: once aiming starts, and again on the final page
+// "Change color here", for a few seconds once aiming starts
 const HINT_SECONDS = 7;
 function showColorHint() {
   if (!colorHintNeeded || colorCorner.hidden) return;
@@ -2858,12 +2859,85 @@ window.addEventListener("resize", () => closeColorMenu());
 // The name is written: show the other words
 function showWords() {
   finale.classList.add("lit");
-  showColorHint();
 }
 
 document.getElementById("replay").addEventListener("click", () => {
   resetShot();
   stageTitle.focus({ preventScroll: true });
+});
+
+// ---------- Footer ----------
+
+if (LINKTREE_URL) {
+  const allLinks = document.getElementById("all-links");
+  allLinks.href = LINKTREE_URL;
+  allLinks.hidden = false;
+}
+
+// ---------- Share ----------
+
+const shareStatus = document.getElementById("share-status");
+let shareStatusTimer = 0;
+
+// Only the general link: never the name, the resolution or anything else from the address
+function getShareLink() {
+  if (SITE_URL) return SITE_URL;
+  const link = new URL(window.location.href);
+  link.search = "";
+  link.hash = "";
+  return link.href;
+}
+
+function showShareStatus(text, seconds = 2.5) {
+  clearTimeout(shareStatusTimer);
+  shareStatus.textContent = text;
+  shareStatus.classList.add("shown");
+  shareStatusTimer = setTimeout(() => shareStatus.classList.remove("shown"), seconds * 1000);
+}
+
+// The older way to copy, for browsers that don't allow the newer one
+function copyWithSelection(text) {
+  const box = document.createElement("textarea");
+  box.value = text;
+  box.readOnly = true; // no keyboard pops up on phones
+  box.className = "sr-only";
+  const focused = document.activeElement;
+  document.body.append(box);
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(0, text.length);
+  let copied = false;
+  try {
+    copied = document.execCommand("copy");
+  } catch {
+    // stays false
+  }
+  box.remove();
+  focused?.focus({ preventScroll: true });
+  return copied;
+}
+
+async function copyLink(link) {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(link);
+    copied = true;
+  } catch {
+    copied = copyWithSelection(link);
+  }
+  if (copied) showShareStatus("Link copied!");
+  else showShareStatus(`Copy this link: ${link}`, 12); // can be selected by hand
+}
+
+document.getElementById("share").addEventListener("click", async () => {
+  const link = getShareLink();
+  const message = { text: SHARE_MESSAGE, url: link };
+  if (!navigator.share || (navigator.canShare && !navigator.canShare(message))) return copyLink(link);
+  try {
+    await navigator.share(message);
+  } catch (error) {
+    // AbortError: they closed the share menu. InvalidStateError: it is already open.
+    if (error.name !== "AbortError" && error.name !== "InvalidStateError") await copyLink(link);
+  }
 });
 
 // ---------- Sparkler writing: draws the name one letter at a time ----------
