@@ -812,3 +812,63 @@ cd /Users/aineshkumar/Desktop/Projects/new-year-2027; grep -c "(pending" PROMPTS
 **What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
 
 ---
+
+## 01-01 10:09
+
+~~~~text
+Okay today let's continue with this project. Right now, the last thing done yesterday was allowing users to make their own personal links and also the setup for myself to share with friends and family. First allowing users to share. When I click share button change the send link button to just be share then for send to a friend have a arrow saying create a personal link to share with others. Then for send to friend, have just the share button and when the share button is pressed say link copied. Now, for the link.html for each friend link I make also have a message attatched to link for me to copy which just says Happy New Year.
+~~~~
+
+**What this does:** Simplifies the Share window (a "Send to a friend" button with an arrow, a plain "Share" button, and a friend link that is copied with "Link copied!") and adds a "Happy New Year" message to each personal link in the link maker.
+
+---
+
+## 01-01 10:11
+
+~~~~text
+Can you open the link maker in chrome please
+~~~~
+
+**What this does:** Opens the link maker page in Chrome.
+
+---
+
+## 01-01 10:13
+
+~~~~text
+Okay last thing. In link html put ! with the Happy New Year, and also get your new year wish from the link something like that. Then on share specify that the share button below just is a share link so users know the difference.
+~~~~
+
+**What this does:** Changes the link maker message to "Happy New Year! Get your New Year wish from this link:" and labels the general button "Share link" with a line saying it is for anyone, without a name.
+
+---
+
+## 01-01 10:14
+
+~~~~text
+One more thing have the menu bar appear after the animation is complete.
+~~~~
+
+**What this does:** Makes the button bar and footer on the final page fade in only after the name is written and the words have appeared.
+
+---
+
+## 01-01 10:19
+
+~~~~text
+On mobile the trees aren't really visible, could you please make the trees more visible.
+~~~~
+
+**What this does:** Makes the trees easier to see on phones, with moonlight on them while aiming and a fuller forest above the button bar on the final page.
+
+---
+
+## 01-01 10:22
+
+~~~~text
+Have the trees just be a little bit higher on mobile.
+~~~~
+
+**What this does:** Moves the trees on the final page a little higher on phones.
+
+---

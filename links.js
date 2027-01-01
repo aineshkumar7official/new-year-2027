@@ -45,15 +45,16 @@ function makeRow({ number, name, link }) {
     warning.hidden = false;
   }
 
+  row.querySelector(".link-message").textContent = PERSONAL_MESSAGE;
   const anchor = row.querySelector(".link");
   anchor.href = link;
   anchor.textContent = link;
   const copy = row.querySelector(".copy");
   const share = row.querySelector(".share");
-  copy.setAttribute("aria-label", `Copy link for ${name}`);
-  share.setAttribute("aria-label", `Share link for ${name}`);
-  copy.addEventListener("click", () => copyText(link, `Link for ${name} copied!`));
-  share.addEventListener("click", () => shareLink(link, `Link for ${name} copied!`));
+  copy.setAttribute("aria-label", `Copy message and link for ${name}`);
+  share.setAttribute("aria-label", `Share message and link for ${name}`);
+  copy.addEventListener("click", () => copyText(`${PERSONAL_MESSAGE}\n${link}`, `Message and link for ${name} copied!`));
+  share.addEventListener("click", () => shareLink(link, PERSONAL_MESSAGE, `Message and link for ${name} copied!`));
   return row;
 }
 
@@ -101,15 +102,16 @@ async function copyText(text, message) {
   showStatus(copied ? message : "Copying is blocked here. Select the link and copy it by hand.");
 }
 
-// Opens the device's share menu. Without one, the link is copied instead.
-async function shareLink(link, copiedMessage) {
-  const message = { text: SHARE_MESSAGE, url: link };
-  if (!navigator.share || (navigator.canShare && !navigator.canShare(message))) return copyText(link, copiedMessage);
+// Opens the device's share menu. Without one, the message and link are copied instead.
+async function shareLink(link, text, copiedMessage) {
+  const message = { text, url: link };
+  const copy = () => copyText(`${text}\n${link}`, copiedMessage);
+  if (!navigator.share || (navigator.canShare && !navigator.canShare(message))) return copy();
   try {
     await navigator.share(message);
   } catch (error) {
     // AbortError: they closed the share menu. InvalidStateError: it is already open.
-    if (error.name !== "AbortError" && error.name !== "InvalidStateError") await copyText(link, copiedMessage);
+    if (error.name !== "AbortError" && error.name !== "InvalidStateError") await copy();
   }
 }
 
@@ -124,6 +126,6 @@ const generalLink = document.getElementById("general-link");
 generalLink.href = siteUrl;
 generalLink.textContent = siteUrl;
 document.getElementById("general-copy").addEventListener("click", () => copyText(siteUrl, "General link copied!"));
-document.getElementById("general-share").addEventListener("click", () => shareLink(siteUrl, "General link copied!"));
+document.getElementById("general-share").addEventListener("click", () => shareLink(siteUrl, SHARE_MESSAGE, "Message and general link copied!"));
 
 showLinks();

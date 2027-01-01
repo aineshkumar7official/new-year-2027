@@ -517,10 +517,19 @@ const FINALE_TREES = [
   [0.015, 0.6], [0.985, 0.61],
 ];
 
+// The same for phones, where the snow starts just above the buttons so they don't cover
+// the trees. Here the treetop's height is a share of the way down to the snow.
+const PHONE_FINALE_TREES = [
+  [0.5, 0.95], [0.4, 0.94], [0.61, 0.935], [0.3, 0.915], [0.71, 0.91],
+  [0.2, 0.87], [0.81, 0.865], [0.07, 0.79], [0.94, 0.78],
+];
+const PHONE_SNOW_HEIGHT = 150; // pixels from the bottom: a bit above the button bar. Bigger = higher trees
+
 // Turns those shares into places in the scene
-function getFinaleTrees({ width, height, focal, treeScale, targetHeight }, camera) {
-  return FINALE_TREES.map(([across, top]) => {
-    const away = ((2.3 * treeScale - targetHeight) * focal) / (camera.horizon - top * height);
+function getFinaleTrees({ width, height, focal, treeScale, targetHeight, wide }, camera) {
+  return (wide ? FINALE_TREES : PHONE_FINALE_TREES).map(([across, top]) => {
+    const topY = top * (wide ? height : camera.horizon);
+    const away = ((2.3 * treeScale - targetHeight) * focal) / (camera.horizon - topY);
     return [((across - 0.5) * width * away) / focal, camera.z + away];
   }).sort((a, b) => b[1] - a[1]);
 }
@@ -680,7 +689,9 @@ function getCamera(layout, arrow, view, progress = shot.progress) {
   if (view === "sky") {
     // Beyond the target: open sky, with the treetops along the bottom
     const treeHeight = ((2.3 * layout.treeScale - layout.targetHeight) * focal) / (endDistance + 1);
-    horizon = Math.max(layout.height * 0.97, layout.height * 0.7 + treeHeight);
+    horizon = layout.wide
+      ? Math.max(layout.height * 0.97, layout.height * 0.7 + treeHeight)
+      : layout.height - PHONE_SNOW_HEIGHT;
   }
 
   // Perspective: dividing by distance makes far things small and near the horizon
@@ -842,15 +853,13 @@ function drawTree({ x, y, size }, distance, { lit, side, dim, bulbs, seed }) {
     scene.lineTo(x - layerWidth / 2, base);
     scene.fill();
 
-    // Moonlight down one side, so trees stand out on wide screens before the arrow lights them
-    if (layout.wide) {
-      scene.fillStyle = fade("58 98 158", lit * 0.28);
-      scene.beginPath();
-      scene.moveTo(x, peak);
-      scene.lineTo(x + layerWidth / 2, base);
-      scene.lineTo(x + layerWidth * 0.1, base);
-      scene.fill();
-    }
+    // Moonlight down one side, so trees stand out before the arrow lights them
+    scene.fillStyle = fade("58 98 158", lit * 0.28);
+    scene.beginPath();
+    scene.moveTo(x, peak);
+    scene.lineTo(x + layerWidth / 2, base);
+    scene.lineTo(x + layerWidth * 0.1, base);
+    scene.fill();
 
     // The side facing the arrow catches its light
     if (lit > 0.02) {
@@ -1618,7 +1627,7 @@ function drawWorld(view) {
   const camera = getCamera(layout, arrow, view);
   const light = getLight(arrow);
   const inHand = shot.phase === "ready" || shot.phase === "pulling";
-  const trees = sky && layout.wide ? getFinaleTrees(layout, camera) : layout.trees;
+  const trees = sky ? getFinaleTrees(layout, camera) : layout.trees;
 
   // A quick shake when the arrow lands
   scene.save();
@@ -2753,6 +2762,7 @@ function endFinale() {
   pen.clearRect(0, 0, writerCanvas.width, writerCanvas.height);
   finale.hidden = true;
   finale.classList.remove("lit");
+  actions.classList.remove("shown");
 }
 
 onScreenChange(() => {
@@ -2888,9 +2898,10 @@ document.addEventListener("pointerdown", (event) => {
 });
 onScreenChange(() => closeColorMenu());
 
-// The name is written: show the other words
+// The name is written: show the other words, then the buttons and the footer
 function showWords() {
   finale.classList.add("lit");
+  actions.classList.add("shown");
 }
 
 document.getElementById("replay").addEventListener("click", () => {
@@ -2990,7 +3001,7 @@ function closeAndCopy(link) {
   return copyLink(link);
 }
 
-// ---------- Share window: "Send to a friend" or "Send link" ----------
+// ---------- Share window: "Send to a friend" or "Share link" ----------
 
 const sharePopup = document.getElementById("share-popup");
 const shareChoice = document.getElementById("share-choice");
@@ -3039,12 +3050,7 @@ friendInput.addEventListener("input", clearFriendError);
 friendStep.addEventListener("submit", (event) => {
   event.preventDefault(); // stay on this page
   const link = getFriendLink();
-  if (link) sendLink(link);
-});
-
-document.getElementById("friend-copy").addEventListener("click", () => {
-  const link = getFriendLink();
-  if (link) closeAndCopy(link);
+  if (link) closeAndCopy(link); // always copies, so it always says "Link copied!"
 });
 
 // Closes with the X, a tap outside, or Esc (built in). The name is forgotten right away.

@@ -113,6 +113,10 @@
   color: rgb(var(--gold));
 }
 
+.maker .link-message {
+  margin-top: 0.5rem;
+}
+
 .maker .warning {
   margin-top: 0.25rem;
   color: rgb(var(--gold));

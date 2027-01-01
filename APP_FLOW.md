@@ -29,21 +29,21 @@ The name is shown in the regular font here. The special name font is a surprise 
 
 ## 3. Finale
 1. The arrow flies in through the open bullseye while the target stays in view. The camera stays right behind the arrow, so you see it go in.
-2. The camera follows it through the opening to a night sky on the other side.
+2. The camera follows it through the opening to a night sky on the other side. A lit forest lines the bottom, tall at the sides and low in the middle. On phones it stands just above the button bar, so the buttons don't cover it.
 3. The arrow flies on as a lighter: it streaks across the sky and sets off three fireworks as it passes them.
 4. The arrow then swoops down and, held like a pen, writes the name in the special font, one letter at a time, like a sparkler. This takes 1 to 3 seconds. It sounds like a pencil on paper, following each stroke and lifting between letters. When it is done, the arrow flies to open sky, glows white-hot, and bursts into sparks with a sparkling pop. After a short empty moment, so it is clear the arrow is gone, a firework that says "2027" goes up.
 5. "Happy New Year 2027!" appears below it, then "MY NEW YEAR'S RESOLUTION:" with the resolution in large text (only if entered).
 6. Fireworks loop in the background, and about every sixth one says "2027". They aim for the open sky, and a soft dark panel keeps them from covering the words. Each burst has its own sound, and a crackle as its sparks twinkle.
-7. Four buttons form one joined bar at the bottom of the screen, with no space between them: "Change color" (filled with the current color), "Replay" (ice blue), "Mute" (frosty lavender) and "Share" (frosted pine). The last three are the same in every theme. On phones the icon sits above the word. They are always at least 44px tall, and turn white on hover.
+7. Once the name is written and the words have appeared, the buttons and the footer fade in. Until then they are hidden and can't be tapped. With reduced motion they are there right away. Four buttons form one joined bar at the bottom of the screen, with no space between them: "Change color" (filled with the current color), "Replay" (ice blue), "Mute" (frosty lavender) and "Share" (frosted pine). The last three are the same in every theme. On phones the icon sits above the word. They are always at least 44px tall, and turn white on hover.
 8. Below the buttons, only on this page, a small quiet footer says "Made by @akpursuitsofficial" (the handle is bold, in the highlight color) and opens Instagram in a new tab. Next to it, a smaller "All my links" opens LINKTREE_URL (in settings.js) in a new tab. It is hidden while that setting is empty. A small note says "Launches are counted anonymously."
 9. Replay goes back to aiming, with the same name, resolution and color.
 
 ### Share
-1. Share opens a small window with "Send to a friend" and "Send link". The X, a tap outside or Esc closes it.
-2. "Send link" shares the general link: SITE_URL, in settings.js. If that is empty, it uses the current page address with everything after "?" or "#" removed.
-3. "Send to a friend" asks for a name and makes SITE_URL + wish/?to=Name&id=friend. "Share" sends it and "Copy link" copies it. An empty name shows "Please enter a name".
-4. Sharing opens the device's share menu with a short message and the link. Where there is no menu, or it fails, the link is copied and "Link copied!" shows for a moment. If copying is blocked too, the link itself is shown so it can be copied by hand.
-5. Closing the share menu does nothing, and the friend's name stays in the box to try again.
+1. Share opens a small window with "Send to a friend" (with an arrow and "Create a personal link to share with others") and "Share link" (with "One link for anyone, without a name"). The X, a tap outside or Esc closes it.
+2. "Share link" shares the general link: SITE_URL, in settings.js. If that is empty, it uses the current page address with everything after "?" or "#" removed.
+3. "Send to a friend" asks for a name and makes SITE_URL + wish/?to=Name&id=friend. Its one button, "Share", copies the link, closes the window and shows "Link copied!". An empty name shows "Please enter a name".
+4. Sharing the general link opens the device's share menu with a short message and the link. Where there is no menu, or it fails, the link is copied and "Link copied!" shows for a moment. If copying is blocked too, the link itself is shown so it can be copied by hand.
+5. Closing the share menu does nothing, and the window stays open to try again.
 6. The friend's name only goes into the link. It is never saved or counted, and the box is emptied when the window closes. The user's own name and resolution are never shared.
 
 ### Changing the color later
@@ -71,7 +71,7 @@ The name is shown in the regular font here. The special name font is a surprise 
 1. A separate page (links.html), which search engines are asked to leave out.
 2. The general link is at the top, with Copy and Share.
 3. Paste names, one per line. Blank lines are skipped. The list appears right away.
-4. Each name gets a number, a link (SITE_URL + wish/?to=Name&id=Number) and its own Copy and Share buttons. Share works as on the final page: the share menu, or a copy if there is none.
+4. Each name gets a number, a link (SITE_URL + wish/?to=Name&id=Number) the message "Happy New Year! Get your New Year wish from this link:" (PERSONAL_MESSAGE in settings.js), and its own Copy and Share buttons. Both send the message together with the link. Share opens the share menu, or copies if there is none.
 5. "Copy all" copies every number, name and link, one per line.
 6. Names over 30 characters get a warning that shows how the greeting will cut them.
 7. Numbers follow the order of the list, so new names go at the end. Old links keep working either way.
