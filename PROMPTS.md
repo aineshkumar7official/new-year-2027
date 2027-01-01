@@ -872,3 +872,13 @@ Have the trees just be a little bit higher on mobile.
 **What this does:** Moves the trees on the final page a little higher on phones.
 
 ---
+
+## 01-01 10:37
+
+~~~~text
+Now in touches fix, the last thing to change is in links.html the copy/paste order is first link then happy new year below and also say happy new year, get your new year wish like that type of message.
+~~~~
+
+**What this does:** Puts the link first and "Happy New Year! Get your New Year wish ✨" below it when copying or sharing from the link maker.
+
+---
