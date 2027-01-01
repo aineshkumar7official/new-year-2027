@@ -1470,3 +1470,6 @@ main {
 .previewing .popup {
   padding-top: 4rem;
 }
+/* Extra elements added by browser extensions can't shrink the scene */
+body { display: block; }
+main { min-height: 100vh; min-height: 100dvh; }
