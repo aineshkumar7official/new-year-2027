@@ -39,12 +39,19 @@ The name is shown in the regular font here. The special name font is a surprise 
 9. Replay goes back to aiming, with the same name, resolution and color.
 
 ### Share
-1. Share opens a small window with "Send to a friend" (with an arrow and "Create a personal link to share with others") and "Share link" (with "One link for anyone, without a name"). The X, a tap outside or Esc closes it.
+1. Share opens a small window with "Send to a friend" (with an arrow and "Create a personal link to share with others"), "Share to Story" and "Share link" (with "One link for anyone, without a name"). The X, a tap outside or Esc closes it.
 2. "Share link" shares the general link: SITE_URL, in settings.js. If that is empty, it uses the current page address with everything after "?" or "#" removed.
 3. "Send to a friend" asks for a name and makes SITE_URL + wish/?to=Name&id=friend. Its one button, "Share", copies the link, closes the window and shows "Link copied!". An empty name shows "Please enter a name".
 4. Sharing the general link opens the device's share menu with a short message and the link. Where there is no menu, or it fails, the link is copied and "Link copied!" shows for a moment. If copying is blocked too, the link itself is shown so it can be copied by hand.
 5. Closing the share menu does nothing, and the window stays open to try again.
 6. The friend's name only goes into the link. It is never saved or counted, and the box is emptied when the window closes. The user's own name and resolution are never shared.
+
+### Share to Story
+1. About a second after the name is written, a 1080 x 1920 picture of the final page is made on the device: the chosen color, snow, lit trees, fireworks at their fullest with a clear "2027", the name, "Happy New Year 2027!" and @akpursuitsofficial. It has no resolution or buttons, and no text in the top and bottom 250 pixels. It is never uploaded.
+2. A new name or color throws the picture away and makes a new one. The "Share to Story" buttons are off for that moment.
+3. "Share to Story" shares only the picture, through the device's share menu. Closing that menu shows no error.
+4. Where files can't be shared, the picture is downloaded and "Add this to your Instagram Story" shows.
+5. About 4 seconds after the name is written, a small message fades in near the buttons: "Share your 2027 on your Instagram Story ✨ Tag @akpursuitsofficial", with a softly glowing gold "Share to Story" button and an X. It takes the shape that leaves the words uncovered, and doesn't show if none fits. Once closed or used, it stays away until the page is reloaded. With reduced motion the button doesn't glow.
 
 ### Changing the color later
 1. While aiming, a large button with a rainbow ring around its swatch sits in the bottom left corner (with the words "Change color" on wide screens). On the final page it is the first of the four buttons at the bottom. It opens the same swatches: Gold (default), Red, Orange, Yellow, Green, Blue, Indigo, Violet, Pink, Silver, Brown, Black, Gray. A bubble with an arrow, "Change color here", points to it for 7 seconds when aiming starts.
