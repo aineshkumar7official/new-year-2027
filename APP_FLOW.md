@@ -10,7 +10,8 @@ Opens in the center of the screen as soon as the page loads, with the archery sc
 
 Steps shown at the top: 1 Name, 2 Resolution, 3 Color, 4 Aim.
 
-### Personal link (?to=Name)
+### Personal link (wish/?to=Name&id=Number)
+- wish/ goes straight to the greeting and keeps everything after the "?". Only the name is used; the number is for the sender's own list.
 1. Skips the name and opens on "Hi Name!" and "Enter your New Year's resolution" (optional), then "Continue", and the same color step.
 
 Steps shown at the top: 1 Resolution, 2 Color, 3 Aim. Sample: index.html?to=Ainesh, or "Shared link" in index.html?preview.
@@ -34,7 +35,7 @@ The name is shown in the regular font here. The special name font is a surprise 
 5. "Happy New Year 2027!" appears below it, then "MY NEW YEAR'S RESOLUTION:" with the resolution in large text (only if entered).
 6. Fireworks loop in the background, and about every sixth one says "2027". They aim for the open sky, and a soft dark panel keeps them from covering the words. Each burst has its own sound, and a crackle as its sparks twinkle.
 7. Four buttons form one joined bar at the bottom of the screen, with no space between them: "Change color" (filled with the current color), "Replay" (ice blue), "Mute" (frosty lavender) and "Share" (frosted pine). The last three are the same in every theme. On phones the icon sits above the word. They are always at least 44px tall, and turn white on hover.
-8. Below the buttons, only on this page, a small quiet footer says "Made by @akpursuitsofficial" (the handle is bold, in the highlight color) and opens Instagram in a new tab. Next to it, a smaller "All my links" opens LINKTREE_URL (at the top of script.js) in a new tab. It is hidden while that setting is empty.
+8. Below the buttons, only on this page, a small quiet footer says "Made by @akpursuitsofficial" (the handle is bold, in the highlight color) and opens Instagram in a new tab. Next to it, a smaller "All my links" opens LINKTREE_URL (in settings.js) in a new tab. It is hidden while that setting is empty.
 9. Replay goes back to aiming, with the same name, resolution and color.
 
 ### Share
@@ -42,7 +43,7 @@ The name is shown in the regular font here. The special name font is a surprise 
 2. Where it doesn't, or if the menu fails, the link is copied and "Link copied!" shows for a moment. If copying is blocked too, the link itself is shown so it can be copied by hand.
 3. Closing the share menu does nothing.
 4. Only the general link is shared, never the name or resolution.
-5. The general link is SITE_URL, at the top of script.js. While it is empty, Share uses the current page address with everything after "?" or "#" removed.
+5. The general link is SITE_URL, in settings.js. If it is empty, Share uses the current page address with everything after "?" or "#" removed.
 
 ### Changing the color later
 1. While aiming, a large button with a rainbow ring around its swatch sits in the bottom left corner (with the words "Change color" on wide screens). On the final page it is the first of the four buttons at the bottom. It opens the same swatches: Gold (default), Red, Orange, Yellow, Green, Blue, Indigo, Violet, Pink, Silver, Brown, Black, Gray. A bubble with an arrow, "Change color here", points to it for 7 seconds when aiming starts.
@@ -59,10 +60,14 @@ The name is shown in the regular font here. The special name font is a surprise 
 6. Sound starts only after a tap or key press, because browsers require it.
 
 ## Link maker
-1. A separate page (links.html).
-2. Paste names, one per line.
-3. Get one link per name, each with a Copy button.
-4. Names are not saved or uploaded.
+1. A separate page (links.html), which search engines are asked to leave out.
+2. The general link is at the top, with Copy and Share.
+3. Paste names, one per line. Blank lines are skipped. The list appears right away.
+4. Each name gets a number, a link (SITE_URL + wish/?to=Name&id=Number) and its own Copy and Share buttons. Share works as on the final page: the share menu, or a copy if there is none.
+5. "Copy all" copies every number, name and link, one per line.
+6. Names over 30 characters get a warning that shows how the greeting will cut them.
+7. Numbers follow the order of the list, so new names go at the end. Old links keep working either way.
+8. Names stay in the open page only. They are not saved or uploaded, and are gone after a reload.
 
 ## What if something is missing
 - Empty or blank name in the link: use the generic link flow.

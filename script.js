@@ -1,16 +1,4 @@
-// ---------- Settings ----------
-
-// SITE_URL: the general link that the Share button sends. Paste it between the quotes,
-// starting with https://. While it is empty, Share uses the address of the page you
-// have open, without the name.
-const SITE_URL = "";
-
-// LINKTREE_URL: where "All my links" at the bottom of the final page goes.
-// Leave it empty ("") to hide that link.
-const LINKTREE_URL = "https://linktr.ee/akpursuitsofficial";
-
-// The short message sent together with SITE_URL
-const SHARE_MESSAGE = "Happy New Year 2027! Here is a little surprise for you:";
+// SITE_URL and the other settings are in settings.js
 
 // ---------- Color themes ----------
 
@@ -267,8 +255,6 @@ resize();
 updateMotion();
 
 // ---------- Guest name and resolution ----------
-
-const MAX_NAME_LENGTH = 30;
 
 // Kept in memory only: never saved, sent or added to the link
 const guest = { name: "", resolution: "" };

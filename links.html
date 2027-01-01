@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1530">
+  <meta name="robots" content="noindex"> <!-- keeps this page out of search results -->
+  <title>Link maker – Happy New Year 2027</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="links.css">
+  <script src="settings.js" defer></script>
+  <script src="links.js" defer></script>
+</head>
+<body class="maker">
+  <main>
+    <h1>Link maker</h1>
+
+    <section class="card-box" aria-labelledby="general-title">
+      <h2 id="general-title">General link</h2>
+      <p class="hint">For anyone. The greeting asks for their name.</p>
+      <a id="general-link" class="link" target="_blank" rel="noopener"></a>
+      <div class="row-buttons">
+        <button id="general-copy" class="action" type="button">Copy</button>
+        <button id="general-share" class="action" type="button">Share</button>
+      </div>
+    </section>
+
+    <section class="card-box" aria-labelledby="names-title">
+      <h2 id="names-title"><label for="names">Names, one per line</label></h2>
+      <p id="names-hint" class="hint">They stay on this page only, and are gone when you reload or close it. Add new names at the end, so the numbers don't change.</p>
+      <!-- autocomplete="off": the browser doesn't bring the names back after a reload.
+           spellcheck="false": no spelling service gets to see them. -->
+      <textarea id="names" class="names" rows="6" autocomplete="off" autocapitalize="words"
+                autocorrect="off" spellcheck="false" aria-describedby="names-hint"></textarea>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="results-top">
+        <h2 id="results-title"></h2>
+        <button id="copy-all" class="button" type="button">Copy all</button>
+      </div>
+      <ol id="links" class="links"></ol>
+    </section>
+  </main>
+
+  <!-- "Link copied!" -->
+  <p id="status" class="share-status" role="status"></p>
+
+  <!-- One row of the list, filled in by links.js -->
+  <template id="row">
+    <li class="card-box">
+      <p class="who"><span class="number"></span> <bdi class="person"></bdi></p>
+      <p class="warning" hidden></p>
+      <a class="link" target="_blank" rel="noopener"></a>
+      <div class="row-buttons">
+        <button class="action copy" type="button">Copy</button>
+        <button class="action share" type="button">Share</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

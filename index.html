@@ -10,7 +10,9 @@
   <!-- "async": sounds load on the side, so the page never waits for them -->
   <script src="sounds.js" async></script>
   <script src="music.js" async></script>
-  <script src="script.js" defer></script>
+  <script src="settings.js" defer></script>
+  <!-- "?v=2": browsers that kept the older script.js, which had the settings inside, fetch the new one -->
+  <script src="script.js?v=2" defer></script>
 </head>
 <body>
   <!-- Decorative background, hidden from screen readers -->
