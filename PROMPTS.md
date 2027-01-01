@@ -946,3 +946,23 @@ Okay the picture is more of a screenshot of what is currently happening. Take a 
 main
 
 ---
+
+## 01-01 13:12
+
+~~~~text
+ScreenRecording_01-01-2027 13-10-56_1.MP4 I have this one error for when people open it via snapchat. Can you fix layout for that mode.
+~~~~
+
+**What this does:** Fixes aiming in Snapchat, where dragging down moved the whole window: the bow now only needs a sideways drag and a tap on Launch.
+
+---
+
+## 01-01 13:25
+
+~~~~text
+Status update
+~~~~
+
+**What this does:** Checks where the project stands: the Snapchat aiming fix is written but not yet committed or live.
+
+---

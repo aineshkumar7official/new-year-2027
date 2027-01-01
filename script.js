@@ -2145,6 +2145,29 @@ function startLoop() {
   sceneFrame = requestAnimationFrame(animateScene);
 }
 
+// Snapchat opens links in a window that slides down with the finger, so dragging down can't
+// aim or pull the bow. There, the bow starts at the right height: drag sideways, then tap Launch.
+let sidewaysAim = /snapchat/i.test(navigator.userAgent);
+let stuckDrags = 0;
+
+// Other apps can have the same kind of window. Two drags that end still needing to go down
+// switch to sideways aiming too.
+function checkStuck() {
+  if (sidewaysAim || shot.aligned || shot.aim.y * layout.aimRange > -getAllowed() * 0.6) return;
+  stuckDrags += 1;
+  if (stuckDrags < 2) return;
+
+  sidewaysAim = true;
+  if (Math.abs(shot.aim.x) * layout.aimRange <= getAllowed()) {
+    shot.aligned = true; // only the height was off
+    showStatus();
+    settleAim();
+  } else {
+    waitingAim = { x: shot.aim.x, y: 0 };
+    swingBowBack();
+  }
+}
+
 // How near the aim is, used to color the text and the aiming ring
 const GREEN = "#7CF29A";
 const STATUS_COLORS = { start: SNOW_COLOR, far: "#FF8080", near: GREEN, close: GREEN, ready: "#FFD166" }; // the same in every theme
@@ -2173,8 +2196,12 @@ function getDirections() {
 
 function getInstruction() {
   if (shot.phase === "hit") return "Bullseye!";
-  if (shot.aligned) return shot.pull >= ENOUGH_PULL ? "Let go to fire!" : "Hold and pull back \u2193";
-  return shot.touched ? getDirections() : "Drag to aim at the target";
+  if (shot.aligned) {
+    if (shot.pull >= ENOUGH_PULL) return "Let go to fire!";
+    return sidewaysAim ? "Tap Launch!" : "Hold and pull back \u2193";
+  }
+  if (shot.touched) return getDirections();
+  return sidewaysAim ? "Drag left or right to aim" : "Drag to aim at the target";
 }
 
 // The button doubles as the status, and the title says what to do next
@@ -2199,7 +2226,7 @@ function getAllowed() {
 function setAim(x, y) {
   const before = { ...shot.aim, aligned: shot.aligned };
   shot.aim.x = Math.min(1.1, Math.max(-1.1, x));
-  shot.aim.y = Math.min(0.6, Math.max(-0.6, y));
+  shot.aim.y = sidewaysAim ? 0 : Math.min(0.6, Math.max(-0.6, y));
 
   const offBy = (Math.hypot(shot.aim.x, shot.aim.y) * layout.aimRange) / getAllowed();
   shot.aligned = offBy <= 1;
@@ -2214,7 +2241,7 @@ function startOffTarget() {
   const side = Math.random() < 0.5 ? -1 : 1;
   shot.aligned = false;
   shot.touched = false; // no directions until the first drag
-  shot.aim = { x: side * random(0.75, 1), y: random(-0.3, 0.4) };
+  shot.aim = { x: side * random(0.75, 1), y: sidewaysAim ? 0 : random(-0.3, 0.4) };
 }
 
 // ---------- Launch counter ----------
@@ -2307,12 +2334,12 @@ function lockAim(event) {
 function pullOrUnlock(event) {
   const dx = event.clientX - drag.x;
   const dy = event.clientY - drag.y;
-  const away = Math.max(Math.abs(dx), -dy);
+  const away = sidewaysAim ? Math.abs(dx) : Math.max(Math.abs(dx), -dy);
 
   if (away > UNLOCK_DISTANCE && away > dy) {
     // Clearly heading elsewhere: go back to aiming, just outside the target
     const step = getAllowed() * 1.5;
-    const sideways = Math.abs(dx) > -dy;
+    const sideways = sidewaysAim || Math.abs(dx) > -dy;
     drag.locked = false;
     drag.x = event.clientX;
     drag.y = event.clientY;
@@ -2365,7 +2392,9 @@ function endDrag(event) {
     launch();
   } else if (shot.pull > 0) {
     startLoop(); // ease the string forward
-    stageTitle.textContent = "Hold and pull back \u2193";
+    stageTitle.textContent = sidewaysAim ? "Tap Launch!" : "Hold and pull back \u2193";
+  } else {
+    checkStuck();
   }
 }
 
