@@ -297,6 +297,24 @@ function cleanName(text) {
   return Array.from(tidy).slice(0, MAX_NAME_LENGTH).join("").trim();
 }
 
+// The screen height with the address bar showing (100svh), which stays the same when
+// the bar hides. Measured with an invisible element.
+const heightProbe = document.createElement("div");
+heightProbe.style.cssText = "position: fixed; top: 0; width: 0; height: 100svh; visibility: hidden";
+document.body.append(heightProbe);
+const getSteadyHeight = () => heightProbe.offsetHeight || window.innerHeight; // 0 in older browsers
+
+// Runs "action" when the screen really changes size or turns, not when the address bar moves
+function onScreenChange(action) {
+  const getSize = () => `${document.documentElement.clientWidth} x ${getSteadyHeight()}`;
+  let size = getSize();
+  window.addEventListener("resize", () => {
+    if (getSize() === size) return;
+    size = getSize();
+    action();
+  });
+}
+
 // Shrinks a name until it fits its width on one or two lines
 function fitName(element) {
   element.style.fontSize = "";
@@ -304,14 +322,17 @@ function fitName(element) {
   if (element.clientWidth === 0) return; // its screen is hidden
 
   let size = parseFloat(getComputedStyle(element).fontSize);
+  const screenHeight = getSteadyHeight();
+  const { paddingTop, paddingBottom } = getComputedStyle(finale);
+  const finalePadding = parseFloat(paddingTop) + parseFloat(paddingBottom);
 
   const fits = () => {
     const style = getComputedStyle(element);
     const textHeight = element.clientHeight - parseFloat(style.paddingTop);
     const lines = Math.round(textHeight / parseFloat(style.lineHeight));
     // Leave room for the greeting, resolution and Replay button
-    const leavesRoom = element.clientHeight <= window.innerHeight * 0.42 &&
-      finale.offsetHeight <= Math.max(window.innerHeight, 360) + 1;
+    const leavesRoom = element.clientHeight <= screenHeight * 0.42 &&
+      words.offsetHeight + finalePadding <= Math.max(screenHeight, 360) + 1;
     return element.scrollWidth <= element.clientWidth && lines <= 2 && leavesRoom;
   };
 
@@ -339,7 +360,7 @@ function setGuestName(text) {
   fitNames();
 }
 
-window.addEventListener("resize", fitNames);
+onScreenChange(fitNames);
 document.fonts.addEventListener("loadingdone", () => {
   fitNames(); // real font, real width
   if (shot.phase !== "finale") return;
@@ -2723,7 +2744,7 @@ function endFinale() {
   finale.classList.remove("lit");
 }
 
-window.addEventListener("resize", () => {
+onScreenChange(() => {
   if (shot.phase !== "finale") return;
   finishWriting();
   fitPanel();
@@ -2854,7 +2875,7 @@ colorButton.addEventListener("click", () => (isColorMenuOpen() ? closeColorMenu(
 document.addEventListener("pointerdown", (event) => {
   if (!event.target.closest("#color-corner")) closeColorMenu();
 });
-window.addEventListener("resize", () => closeColorMenu());
+onScreenChange(() => closeColorMenu());
 
 // The name is written: show the other words
 function showWords() {
@@ -3093,6 +3114,7 @@ function prepareWriter() {
   const scale = Math.min(window.devicePixelRatio || 1, 2);
   writerCanvas.width = Math.round(area.width * scale);
   writerCanvas.height = Math.round(area.height * scale);
+  writerCanvas.style.height = `${area.height}px`;
 
   const style = getComputedStyle(finaleName);
   const fontSize = parseFloat(style.fontSize);

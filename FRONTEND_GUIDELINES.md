@@ -33,5 +33,7 @@ Sparkly, winter, celebration
 ## Mobile and desktop
 - Design for upright phones first
 - Everything fits without sideways scrolling
+- The scene fills the whole window at any size
+- The name keeps its size when a phone's address bar moves
 - Tap, click or drag launches the arrow
 
