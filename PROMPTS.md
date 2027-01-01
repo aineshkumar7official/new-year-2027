@@ -459,3 +459,91 @@ Color choice in environment
 
 
 ---
+
+## 12-31 19:50
+
+~~~~text
+Fix the buttons so they match FRONTEND_GUIDELINES.md, are at
+least 44px tall and never overlap on a phone. On the final
+screen, lay out Replay, Mute and a new Share button. Share does nothing for now.
+~~~~
+
+**What this does:** Made every button follow the guidelines, at least 44px tall and never overlapping on a phone, and put Replay, Mute and a new Share button (which does nothing yet) in a row on the final screen.
+
+---
+
+## 12-31 20:03
+
+~~~~text
+Okay now remove the pause button in cornor since we already have mute function and they confuse each other. Also to avoid from the design can you instead make action buttons at the bottom of screen that say change color, replay, mute, and share? Now 
+
+<pasted_content id="8c34">
+Make the "Share link" button work on desktop and mobile,
+including iPhone (Safari) and Android (Chrome):
+- Where the share menu is supported, open it with a short message
+  and the general link.
+- Where it isn't, or if it fails, copy the link and show
+  "Link copied!"
+- If the user just closes the share menu, do nothing.
+- Share only the general link, never the name or resolution.
+- Keep the button at least 44px tall on every screen size.
+
+The general link isn't created yet and will be added later. For
+now, put it in one clearly labeled setting (SITE_URL) that I can
+change in one place. Use the current page address, without the
+name, until I set it.
+
+Update APP_FLOW.md to match, and tell me how to test on each
+device.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Removed the pause button, moved Change color, Replay, Mute and Share into one row at the bottom of the final screen, and made Share open the share menu or copy the general link (set in SITE_URL).
+
+---
+
+## 12-31 20:10
+
+~~~~text
+Okay now just for design of that bar make there be all side by side next to each other no space with a different color for each button.
+~~~~
+
+**What this does:** Joined the four final screen buttons into one bar with no space between them, each in its own color.
+
+---
+
+## 12-31 20:13
+
+~~~~text
+Okay for change color, just make that color square match what the current color is.
+~~~~
+
+**What this does:** Made the Change color button on the final screen match the current color.
+
+---
+
+## 12-31 20:15
+
+~~~~text
+On the final screen only, add a small footer below the buttons:
+"Made by @akpursuitsofficial", linking to
+https://www.instagram.com/akpursuitsofficial/ in a new tab.
+Add a smaller "All my links" link using LINKTREE_URL, one
+clearly labeled setting, and hide it while that is empty.
+Keep the footer quieter than the greeting and the buttons, easy
+to tap, and not covering anything on phones. https://linktr.ee/akpursuitsofficial?utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAcGRvZgJleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAacxmLjEzZTGc_qXYaqIuCYeKoX0rLmZiwII5d9Zb8tDrwTNeIoDfH4P4qJsZg_aem_6jD6TlQdJ_T2fpUTtEspQw
+~~~~
+
+**What this does:** Added a small footer under the buttons on the final screen with my Instagram link and an "All my links" link set in LINKTREE_URL.
+
+---
+
+## 12-31 21:26
+
+~~~~text
+Actually make the color scheme of those buttons a winter theme except again for change color button. Than also for @akpursuitsofficial that one have the text stand out.
+~~~~
+
+**What this does:** Gives Replay, Mute and Share winter colors (ice blue, frosty lavender, frosted pine) and makes @akpursuitsofficial in the footer bold and bright.
+
+---

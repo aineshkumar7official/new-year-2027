@@ -18,7 +18,9 @@ Sparkly, winter, celebration
 ## Buttons
 - Main button: "Launch Arrow" in Cinzel Decorative
 - Gold #FFD166 pill with a soft gold glow and navy #0B1530 text
-- Secondary (Replay, Copy): Quicksand, frosted navy with ice blue outline
+- Secondary (Copy, and the round buttons while aiming): Quicksand, frosted navy with ice blue outline
+- Final page bar: four joined buttons in Quicksand with navy text: Change color in the current color (white text on Black), then winter colors: ice blue #8FD8FF, frosty lavender #B4C0F2, frosted pine #8CDCCB
+- Footer: small and quiet, with only @akpursuitsofficial bold in the highlight color
 - At least 44px tall
 
 ## Animation

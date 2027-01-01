@@ -31,12 +31,21 @@ The name is shown in the regular font here. The special name font is a surprise 
 2. The camera follows it through the opening to a night sky on the other side.
 3. The arrow flies on as a lighter: it streaks across the sky and sets off three fireworks as it passes them.
 4. The arrow then swoops down and, held like a pen, writes the name in the special font, one letter at a time, like a sparkler. This takes 1 to 3 seconds. It sounds like a pencil on paper, following each stroke and lifting between letters. When it is done, the arrow flies to open sky, glows white-hot, and bursts into sparks with a sparkling pop. After a short empty moment, so it is clear the arrow is gone, a firework that says "2027" goes up.
-5. "Happy New Year 2027!" appears below it, then "MY NEW YEAR'S RESOLUTION:" with the resolution in large text (only if entered), then a "Replay" button that swaps its colors on hover.
+5. "Happy New Year 2027!" appears below it, then "MY NEW YEAR'S RESOLUTION:" with the resolution in large text (only if entered).
 6. Fireworks loop in the background, and about every sixth one says "2027". They aim for the open sky, and a soft dark panel keeps them from covering the words. Each burst has its own sound, and a crackle as its sparks twinkle.
-7. Replay goes back to aiming, with the same name, resolution and color.
+7. Four buttons form one joined bar at the bottom of the screen, with no space between them: "Change color" (filled with the current color), "Replay" (ice blue), "Mute" (frosty lavender) and "Share" (frosted pine). The last three are the same in every theme. On phones the icon sits above the word. They are always at least 44px tall, and turn white on hover.
+8. Below the buttons, only on this page, a small quiet footer says "Made by @akpursuitsofficial" (the handle is bold, in the highlight color) and opens Instagram in a new tab. Next to it, a smaller "All my links" opens LINKTREE_URL (at the top of script.js) in a new tab. It is hidden while that setting is empty.
+9. Replay goes back to aiming, with the same name, resolution and color.
+
+### Share
+1. Where the device has a share menu, Share opens it with a short message and the general link.
+2. Where it doesn't, or if the menu fails, the link is copied and "Link copied!" shows for a moment. If copying is blocked too, the link itself is shown so it can be copied by hand.
+3. Closing the share menu does nothing.
+4. Only the general link is shared, never the name or resolution.
+5. The general link is SITE_URL, at the top of script.js. While it is empty, Share uses the current page address with everything after "?" or "#" removed.
 
 ### Changing the color later
-1. A large white button with a rainbow ring in the bottom left corner (with the word "Color" on wide screens), while aiming and on the final page, opens the same swatches: Gold (default), Red, Orange, Yellow, Green, Blue, Indigo, Violet, Pink, Silver, Brown, Black, Gray. A bubble with an arrow, "Change color here", points to it for 7 seconds when aiming starts and again on the final page, until the menu has been opened once.
+1. While aiming, a large button with a rainbow ring around its swatch sits in the bottom left corner (with the words "Change color" on wide screens). On the final page it is the first of the four buttons at the bottom. It opens the same swatches: Gold (default), Red, Orange, Yellow, Green, Blue, Indigo, Violet, Pink, Silver, Brown, Black, Gray. A bubble with an arrow, "Change color here", points to it for 7 seconds when aiming starts.
 2. The whole theme changes right away. The bow, arrow and highlights take the bright color, and the surroundings a calmer, darker version, so the bow and arrow stand out.
 3. The aiming colors (red, green, gold) stay the same in every theme, because they have a meaning.
 4. The choice lasts until the page is reloaded.
@@ -46,9 +55,8 @@ The name is shown in the regular font here. The special name font is a surprise 
 2. Pulling back: a warm hum that rises with the pull.
 3. Launch and hit: a bowstring twang, the whoosh, then a thunk as the arrow goes through the target.
 4. Fireworks: bursts and crackles, with a calm harp and piano "Auld Lang Syne" looping in the background until Replay.
-5. A round button in the bottom-right corner turns all sound off and on.
-6. In the finale, a pause button next to it freezes the music and fireworks sounds and continues from the same spot. The fireworks keep going. Replay turns the sound back on.
-7. Sound starts only after a tap or key press, because browsers require it.
+5. A Mute button turns all sound off and on: a round one in the bottom right corner while aiming, and one of the four buttons at the bottom on the final page.
+6. Sound starts only after a tap or key press, because browsers require it.
 
 ## Link maker
 1. A separate page (links.html).
