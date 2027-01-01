@@ -25,13 +25,13 @@
   <meta name="twitter:description" content="Make your wish, launch the arrow and light up the sky.">
   <meta name="twitter:image" content="https://aineshkumar7official.github.io/new-year-2027/images/cover-general.png">
   <meta name="twitter:image:alt" content="Happy New Year 2027! Make your wish">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
   <!-- "async": sounds load on the side, so the page never waits for them -->
   <script src="sounds.js" async></script>
   <script src="music.js" async></script>
   <script src="settings.js" defer></script>
-  <!-- "?v=4": browsers that kept the older script.js, which had the settings inside, fetch the new one -->
-  <script src="script.js?v=4" defer></script>
+  <!-- "?v=5": browsers that kept the older script.js, which had the settings inside, fetch the new one -->
+  <script src="script.js?v=5" defer></script>
   <!-- Counts launches, see "Launch counter" in script.js. "no_onload": opening the page sends nothing. -->
   <script src="https://gc.zgo.at/count.js" async data-goatcounter="https://ainesh2027.goatcounter.com/count"
           data-goatcounter-settings='{"no_onload": true}'></script>
@@ -114,6 +114,13 @@
     <small class="count-note">Launches are counted anonymously.</small>
   </footer>
 
+  <!-- Fades in a few seconds after the name is written (see "Share your 2027" in script.js) -->
+  <aside id="story-invite" class="story-invite" aria-label="Share to your Instagram Story">
+    <p>Share your 2027 on your Instagram Story ✨ <span>Tag <b>@akpursuitsofficial</b></span></p>
+    <button class="button share-story" type="button" disabled>Share to Story</button>
+    <button id="invite-close" class="invite-close" type="button" aria-label="Close message">&times;</button>
+  </aside>
+
   <!-- "Link copied!" -->
   <p id="share-status" class="share-status" role="status"></p>
 
@@ -184,6 +191,9 @@
       <button id="share-friend" class="button" type="button">
         <span class="words">Send to a friend <small>Create a personal link to share with others</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.500 19.500 12 13 18.500"/></svg>
+      </button>
+      <button class="action share-story" type="button" disabled>
+        <span class="words">Share to Story <small>A picture for your Instagram Story</small></span>
       </button>
       <button id="share-general" class="action" type="button">
         <span class="words">Share link <small>One link for anyone, without a name</small></span>

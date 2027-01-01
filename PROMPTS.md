@@ -678,7 +678,6 @@ python3 $S/bounce.py &amp;&amp; node --check script.js &amp;&amp; git diff --sta
 **What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
 
 ---
-<<<<<<< Updated upstream
 
 ## 12-31 22:10
 
@@ -693,7 +692,7 @@ Yes the plan is OK
 ## 12-31 22:15
 
 ~~~~text
-<pasted_content id="8c34">
+
 Give me a short plan first and wait for my OK.
 
 Add GoatCounter to index.html only, using
@@ -704,7 +703,7 @@ path "launch-" + id (or "launch-general" if there's no id),
 and the same text as the title. Count once per page load. If
 the counter is blocked, the site must still work. Add a small
 footer note: "Launches are counted anonymously."
-</pasted_content id="8c34">
+
 ~~~~
 
 **What this does:** Asks for a plan to count arrow launches with GoatCounter without sending any names.
@@ -720,8 +719,6 @@ The plan is OK and add this "Launches are counted anonymously."
 **What this does:** Approves the plan, so each launch is now counted once per page load without the name, with a small footer note that says so.
 
 ---
-=======
->>>>>>> Stashed changes
 
 ## 12-31 22:32
 
@@ -873,6 +870,7 @@ Have the trees just be a little bit higher on mobile.
 
 ---
 
+
 ## 01-01 10:37
 
 ~~~~text
@@ -880,5 +878,71 @@ Now in touches fix, the last thing to change is in links.html the copy/paste ord
 ~~~~
 
 **What this does:** Puts the link first and "Happy New Year! Get your New Year wish ✨" below it when copying or sharing from the link maker.
+
+## 01-01 10:26
+
+~~~~text
+<pasted_content id="c62b">
+Give me a short plan first and wait for my OK.
+
+On the final screen, add a "Share to Story" choice to the
+Share button. Keep the other share choices.
+
+1. Create a 1080x1920 PNG that matches the final screen: the
+   chosen color theme, winter background, fireworks, the name,
+   "Happy New Year 2027!" and @akpursuitsofficial. Use the same
+   fonts, and wait for them to load.
+2. Leave out the resolution and buttons. Keep text clear of the
+   top and bottom 250px.
+3. Create the image before the tap, then share only the file
+   with navigator.share so Instagram can appear in the share
+   menu. Recreate it if the name or color changes.
+4. If file sharing isn't supported, download the image and
+   show "Add this to your Instagram Story".
+5. If the user closes the share menu, show no error.
+6. A few seconds after the name finishes writing, show a small
+   message near the buttons: "Share your 2027 on your
+   Instagram Story ✨ Tag @akpursuitsofficial". Add a gold
+   "Share to Story" button with a gentle glow that opens the
+   same share action. Let people close the message, and don't
+   cover the name or greeting on phones or desktop. Skip the
+   glow animation if reduced motion is on.
+
+Don't change the other animations. Tell me how to test it.
+</pasted_content id="c62b">
+~~~~
+
+**What this does:** Asks for a short plan for a "Share to Story" choice on the final page.
+
+---
+
+## 01-01 10:26
+
+~~~~text
+Yes go and start building
+~~~~
+
+**What this does:** Builds "Share to Story": a 1080 x 1920 picture of the final page to share or download, and a small message above the buttons that invites people to share it.
+
+---
+
+## 01-01 10:32
+
+~~~~text
+! python3 -m http.server 8000
+~~~~
+
+**What this does:** Starts a local web server to test the site at localhost:8000.
+
+---
+
+## 01-01 10:33
+
+~~~~text
+Okay the picture is more of a screenshot of what is currently happening. Take a still photo of page of the fireworks so 2027 is clear.
+~~~~
+
+**What this does:** Redraws the Story picture as a still photo, with full fireworks and a clear "2027" instead of a frozen moment of the animation.
+main
 
 ---
