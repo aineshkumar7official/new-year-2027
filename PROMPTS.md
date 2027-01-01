@@ -599,3 +599,123 @@ Does this work for the live website right now?
 **What this does:** Asks whether the two fixes are live yet, and checks the published site to find out.
 
 ---
+
+## 12-31 21:57
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+1. Set SITE_URL in script.js to
+   https://aineshkumar7official.github.io/new-year-2027/
+2. Create links.html: I paste names, one per line. For each,
+   show a number, the name and a link:
+   SITE_URL + wish/?to=Name&id=Number (URL-encoded).
+3. Add Copy and Share per link, Copy all (number, name, link)
+   and the general link at the top.
+4. Create or update wish/index.html so JavaScript redirects to
+   ../ and keeps the whole query string. Keep any existing
+   preview tags.
+5. Don't save or commit any names. Update APP_FLOW.md.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan for the link maker page, which is waiting for an OK and not built yet.
+
+---
+
+## 12-31 22:03
+
+~~~~text
+ScreenRecording_12-31-2026 22-00-39_1.MP4 the iphone still has this error, can you help fix scrolling on mobile?
+~~~~
+
+**What this does:** Reports the name still shrinking in an iPhone recording, which turned out to work once the phone loaded the new version.
+
+---
+
+## 12-31 22:06
+
+~~~~text
+Pause it is working so all changes are good, just fix prompt log changes
+~~~~
+
+**What this does:** Confirms the iPhone fix works, stops further scrolling changes and repairs this prompt log.
+
+---
+
+## 12-31 22:06
+
+~~~~text
+<task-notification>
+<task-id>bebg70o1j</task-id>
+<tool-use-id>toolu_01NpL565Uyr4CNHCPo31JBMq</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-aineshkumar-Desktop-Projects-new-year-2027/de8a7472-3523-4a7a-b89a-194ad66d80f0/tasks/bebg70o1j.output</output-file>
+<status>completed</status>
+<summary>Background command "cd /Users/aineshkumar/Desktop/Projects/new-year-2027
+S=/private/tmp/claude-501/s/223058541733/scratchpad
+python3 - &lt;&lt;'E'
+import subprocess
+S='/private/tmp/claude-501/s/223058541733/scratchpad/'
+mine=open(S+'PROMPTS.before-update.md').read(); base=subprocess.check_output(['git','show','85cf980:PROMPTS.md'],text=True); head=subprocess.check_output(['git','show','HEAD:PROMPTS.md'],text=True)
+assert mine.startswith(base), 'not a pure append'
+open('PROMPTS.md','w').write(head.rstr
+
+... [3016 characters truncated] ...
+
+ closes
+  event.preventDefault();
+}, { passive: false });
+
+// ---------- Footer ----------
+"""),
+])
+E
+python3 $S/bounce.py &amp;&amp; node --check script.js &amp;&amp; git diff --stat; grep -n "fitNames()" script.js; xcrun simctl list devices available 2&gt;/dev/null | grep -i iphone | head -5" completed (exit code 0)</summary>
+</task-notification>
+~~~~
+
+**What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
+
+---
+
+## 12-31 22:10
+
+~~~~text
+Yes the plan is OK
+~~~~
+
+**What this does:** Approves the link maker plan, so links.html now turns a list of names into personal links, and wish/ opens the greeting with the right name.
+
+---
+
+## 12-31 22:15
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+Add GoatCounter to index.html only, using
+https://ainesh2027.goatcounter.com/count with no_onload: true
+so page addresses with names aren't sent. When the arrow
+launches, call window.goatcounter.count with event: true,
+path "launch-" + id (or "launch-general" if there's no id),
+and the same text as the title. Count once per page load. If
+the counter is blocked, the site must still work. Add a small
+footer note: "Launches are counted anonymously."
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan to count arrow launches with GoatCounter without sending any names.
+
+---
+
+## 12-31 22:18
+
+~~~~text
+The plan is OK and add this "Launches are counted anonymously."
+~~~~
+
+**What this does:** Approves the plan, so each launch is now counted once per page load without the name, with a small footer note that says so.
+
+---

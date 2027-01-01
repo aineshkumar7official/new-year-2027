@@ -10,7 +10,12 @@
   <!-- "async": sounds load on the side, so the page never waits for them -->
   <script src="sounds.js" async></script>
   <script src="music.js" async></script>
-  <script src="script.js" defer></script>
+  <script src="settings.js" defer></script>
+  <!-- "?v=3": browsers that kept the older script.js, which had the settings inside, fetch the new one -->
+  <script src="script.js?v=3" defer></script>
+  <!-- Counts launches, see "Launch counter" in script.js. "no_onload": opening the page sends nothing. -->
+  <script src="https://gc.zgo.at/count.js" async data-goatcounter="https://ainesh2027.goatcounter.com/count"
+          data-goatcounter-settings='{"no_onload": true}'></script>
 </head>
 <body>
   <!-- Decorative background, hidden from screen readers -->
@@ -87,6 +92,7 @@
     <a href="https://www.instagram.com/akpursuitsofficial/" target="_blank" rel="noopener">Made by <span class="handle">@akpursuitsofficial</span></a>
     <!-- script.js fills in LINKTREE_URL, and shows this only when it is set -->
     <a id="all-links" class="all-links" target="_blank" rel="noopener" hidden>All my links</a>
+    <small class="count-note">Launches are counted anonymously.</small>
   </footer>
 
   <!-- "Link copied!" -->
