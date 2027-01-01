@@ -13,8 +13,8 @@ const LINKTREE_URL = "https://linktr.ee/akpursuitsofficial";
 // The short message sent together with the general link
 const SHARE_MESSAGE = "Happy New Year 2027! Here is a little surprise for you:";
 
-// The message copied or shared together with each personal link from the link maker
-const PERSONAL_MESSAGE = "Happy New Year! Get your New Year wish from this link:";
+// The message that goes below each personal link from the link maker
+const PERSONAL_MESSAGE = "Happy New Year! Get your New Year wish ✨";
 
 // Longer names are cut to this many letters in the greeting
 const MAX_NAME_LENGTH = 30;

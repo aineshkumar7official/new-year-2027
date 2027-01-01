@@ -78,7 +78,7 @@ The name is shown in the regular font here. The special name font is a surprise 
 1. A separate page (links.html), which search engines are asked to leave out.
 2. The general link is at the top, with Copy and Share.
 3. Paste names, one per line. Blank lines are skipped. The list appears right away.
-4. Each name gets a number, a link (SITE_URL + wish/?to=Name&id=Number) the message "Happy New Year! Get your New Year wish from this link:" (PERSONAL_MESSAGE in settings.js), and its own Copy and Share buttons. Both send the message together with the link. Share opens the share menu, or copies if there is none.
+4. Each name gets a number, a link (SITE_URL + wish/?to=Name&id=Number) the message "Happy New Year! Get your New Year wish ✨" below it (PERSONAL_MESSAGE in settings.js), and its own Copy and Share buttons. Both send the link first, then the message on the line below. Share opens the share menu, or copies if there is none.
 5. "Copy all" copies every number, name and link, one per line.
 6. Names over 30 characters get a warning that shows how the greeting will cut them.
 7. Numbers follow the order of the list, so new names go at the end. Old links keep working either way.

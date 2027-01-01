@@ -678,7 +678,6 @@ python3 $S/bounce.py &amp;&amp; node --check script.js &amp;&amp; git diff --sta
 **What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
 
 ---
-<<<<<<< Updated upstream
 
 ## 12-31 22:10
 
@@ -693,7 +692,7 @@ Yes the plan is OK
 ## 12-31 22:15
 
 ~~~~text
-<pasted_content id="8c34">
+
 Give me a short plan first and wait for my OK.
 
 Add GoatCounter to index.html only, using
@@ -704,7 +703,7 @@ path "launch-" + id (or "launch-general" if there's no id),
 and the same text as the title. Count once per page load. If
 the counter is blocked, the site must still work. Add a small
 footer note: "Launches are counted anonymously."
-</pasted_content id="8c34">
+
 ~~~~
 
 **What this does:** Asks for a plan to count arrow launches with GoatCounter without sending any names.
@@ -720,8 +719,6 @@ The plan is OK and add this "Launches are counted anonymously."
 **What this does:** Approves the plan, so each launch is now counted once per page load without the name, with a small footer note that says so.
 
 ---
-=======
->>>>>>> Stashed changes
 
 ## 12-31 22:32
 
@@ -873,6 +870,15 @@ Have the trees just be a little bit higher on mobile.
 
 ---
 
+
+## 01-01 10:37
+
+~~~~text
+Now in touches fix, the last thing to change is in links.html the copy/paste order is first link then happy new year below and also say happy new year, get your new year wish like that type of message.
+~~~~
+
+**What this does:** Puts the link first and "Happy New Year! Get your New Year wish ✨" below it when copying or sharing from the link maker.
+
 ## 01-01 10:26
 
 ~~~~text
@@ -937,5 +943,6 @@ Okay the picture is more of a screenshot of what is currently happening. Take a 
 ~~~~
 
 **What this does:** Redraws the Story picture as a still photo, with full fireworks and a clear "2027" instead of a frozen moment of the animation.
+main
 
 ---
