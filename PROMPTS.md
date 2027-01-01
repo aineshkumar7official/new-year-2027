@@ -547,3 +547,55 @@ Actually make the color scheme of those buttons a winter theme except again for 
 **What this does:** Gives Replay, Mute and Share winter colors (ice blue, frosty lavender, frosted pine) and makes @akpursuitsofficial in the footer bold and bright.
 
 ---
+
+## 12-31 21:36
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+Fix two bugs:
+1. On iPhone, the name gets smaller when I scroll. Check
+   fitNames and fitName in script.js: the window resize event
+   fires when the address bar moves. Refit only when the width
+   or orientation changes, and measure against a stable height.
+2. In Chrome, the layout doesn't fill the whole page. Make the
+   background, canvases and screens fill the full width and
+   height at any window size, using 100dvh with a fallback.
+Don't change the animations. Tell me how to test both.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan to fix the name shrinking on iPhone and the page not filling the window in Chrome.
+
+---
+
+## 12-31 21:41
+
+~~~~text
+Chrome problem on computer. Screenshot 2026-12-31 at 21.40.53 here is the image.
+~~~~
+
+**What this does:** Shares a screenshot of the Chrome gap, which led to a better plan for filling the window.
+
+---
+
+## 12-31 21:44
+
+~~~~text
+Yes start going through the changes.
+~~~~
+
+**What this does:** Approves the plan, so the name now keeps its size when the address bar moves and the page always fills the window.
+
+---
+
+## 12-31 21:54
+
+~~~~text
+Does this work for the live website right now?
+~~~~
+
+**What this does:** Asks whether the two fixes are live yet, and checks the published site to find out.
+
+---
