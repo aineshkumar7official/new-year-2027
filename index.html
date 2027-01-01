@@ -63,10 +63,30 @@
     </svg>
   </button>
 
+  <!-- Changes the color while aiming and on the final page. script.js fills in the colors -->
+  <div id="color-corner" class="color-corner" hidden>
+    <p id="color-hint" class="color-hint" aria-hidden="true">
+      Change color here
+      <svg viewBox="0 0 32 40"><path d="M25 2C27 17 21 27 9 35M10.500 24.500L8 36l11.500-2"/></svg>
+    </p>
+    <button id="color-button" class="color-button" type="button" aria-label="Change color"
+            aria-haspopup="listbox" aria-expanded="false" aria-controls="color-menu">
+      <span class="swatch" aria-hidden="true"></span>
+      <span class="label" aria-hidden="true">Color</span>
+    </button>
+    <ul id="color-menu" class="color-list color-menu" role="listbox" aria-label="Color" inert></ul>
+  </div>
+
   <!-- Popup. A <dialog> keeps taps and keyboard focus inside it for us -->
   <dialog id="popup" class="popup">
     <!-- Step 1: skipped when the link already has a name -->
     <form id="name-step" class="panel" novalidate hidden>
+      <ol class="steps" aria-label="Steps">
+        <li data-name-only aria-current="step"><span>Name</span></li>
+        <li><span>Resolution</span></li>
+        <li><span>Color</span></li>
+        <li><span>Aim</span></li>
+      </ol>
       <h2 id="name-title" class="title">Enter your name</h2>
 
       <div class="field">
@@ -81,16 +101,38 @@
 
     <!-- Step 2: optional resolution -->
     <form id="resolution-step" class="panel" novalidate hidden>
-      <h2 id="resolution-title" class="hello" tabindex="-1">Hi <span data-guest-name></span>!</h2>
+      <ol class="steps" aria-label="Steps">
+        <li data-name-only><span>Name</span></li>
+        <li aria-current="step"><span>Resolution</span></li>
+        <li><span>Color</span></li>
+        <li><span>Aim</span></li>
+      </ol>
+      <p class="hi">Hi <span data-guest-name></span>!</p>
+      <h2 id="resolution-title" class="title" tabindex="-1">Enter your New Year’s resolution</h2>
 
       <div class="field">
-        <label for="resolution-input">What's your New Year's resolution? <span class="optional">(optional)</span></label>
         <input id="resolution-input" class="input" type="text" maxlength="100"
-               autocomplete="off" enterkeyhint="go" aria-describedby="resolution-note">
-        <p id="resolution-note" class="note">Only you will see this.</p>
+               autocomplete="off" enterkeyhint="next" aria-labelledby="resolution-title" aria-describedby="resolution-note">
+        <p id="resolution-note" class="note">Optional. Only you will see this.</p>
       </div>
 
       <button class="button" type="submit">Continue</button>
+    </form>
+
+    <!-- Step 3: pick a color. The page behind stays visible and changes right away -->
+    <form id="color-step" class="panel" novalidate hidden>
+      <ol class="steps" aria-label="Steps">
+        <li data-name-only><span>Name</span></li>
+        <li><span>Resolution</span></li>
+        <li aria-current="step"><span>Color</span></li>
+        <li><span>Aim</span></li>
+      </ol>
+      <h2 id="color-title" class="title" tabindex="-1">Pick your color</h2>
+      <ul class="color-list" role="listbox" aria-labelledby="color-title"></ul>
+      <button class="button start" type="submit">
+        Start aiming
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.500 19.500 12 13 18.500"/></svg>
+      </button>
     </form>
   </dialog>
 
@@ -98,6 +140,8 @@
   <nav id="preview-bar" class="preview-bar" aria-label="Preview" hidden>
     <button type="button" data-view="name">Name</button>
     <button type="button" data-view="resolution">Resolution</button>
+    <button type="button" data-view="personal">Shared link</button>
+    <button type="button" data-view="color">Color</button>
     <button type="button" data-view="canvas">Canvas</button>
     <button type="button" data-view="finale">Finale</button>
   </nav>

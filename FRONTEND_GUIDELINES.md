@@ -8,6 +8,7 @@ Sparkly, winter, celebration
 - Text: snow white #F5F9FF
 - Accent: ice blue #8FD8FF
 - Highlight: gold #FFD166
+- These are the Gold theme. The color menu shifts all of them to the chosen theme (THEMES in script.js)
 
 ## Fonts
 - Name: Pesta Tahun Baru (fallback: Cinzel Decorative, also for numbers and symbols)

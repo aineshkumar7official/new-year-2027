@@ -351,3 +351,111 @@ All good now just change the sound effect for when writing the name to something
 **What this does:** Replaced the name-writing sound with a pencil on paper that follows each stroke.
 
 ---
+
+## 12-31 19:10
+
+~~~~text
+<pasted_content id="8c34">
+Okay, now the next things to improve are the onboarding popup flow and colors. 
+1. Onboarding: Show the sample for when a personal link is shared and what the steps are
+    1. Should just skip the name page and say enter new year resolution
+2. Colors: Add a dropdown menu for choosing colors from the list below. When the user selects a color, the whole theme changes to the selected color. 
+    1. Gold (default)
+    2. Red
+    3. Orange
+    4. Yellow
+    5. Green
+    6. Blue
+    7. Indigo
+    8. Violet
+    9. Pink
+    10. Silver
+    11. Brown
+    12. Black
+    13. Gray
+
+After that, we will be setting up the links/social share feature but don’t start that yet.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Added step markers and a resolution-first popup for personal links, plus a color menu with 13 themes that recolor the whole site.
+
+---
+
+## 12-31 19:22
+
+~~~~text
+1. Can you open the shared link version I don't see it. Also the design needs to improve. 
+
+<pasted_content id="8c34">
+I want to refine the onboarding layout, color selector placement, and color behavior with the following updates.
+
+
+Onboarding Layout (Step 1 — Name Input):
+* Center the name input section both vertically and horizontally on the screen.
+* Increase the overall scale and size of the name input box, label, and "Next" button so it feels prominent and easy to interact with.
+
+Color Selector Placement & Visibility Rules:
+* Hide During Flow: Remove the color selector from the onboarding steps and pre-launch canvas so it does not appear on every page.
+* Final Page Only: Display the color selector exclusively on the final reveal page (after the New Year's resolution and impact animation complete), allowing users to customize and update the theme color at the end rather than during the setup.
+
+Color Selector UI Redesign:
+* Redesign the color selector dropdown menu so it looks polished, modern, and celebratory—include clear color swatches, smooth open/close transitions, and an active selection indicator.
+
+Color Behavior & Default Theme:
+* Default Gold Theme: Keep the initial starting environment, default styling, and celebratory atmosphere in the exact same gold theme by default.
+* Dynamic Bow, Arrow & Theme Updates: Ensure the bow and arrow stand out with a contrasting accent color relative to the environment, and dynamically update the bow, arrow, and accent highlights to match whichever color the user selects on the final page.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Made the popup bigger, centered and more festive, moved the redesigned color menu to the final page only, and made the bow and arrow stand out in every theme.
+
+---
+
+## 12-31 19:29
+
+~~~~text
+Open the version where I don't have to type my name that step is skipped.
+~~~~
+
+**What this does:** Opened the shared link version, which skips the name step and starts on the resolution.
+
+---
+
+
+
+---
+
+## 12-31 19:31
+
+~~~~text
+Okay on the version where I don't have to enter my name and also the resolution page in general, make my name bigger and the enter new year's resolution smaller. 3. Also to clarify for aim I want to pick the color before aiming and when I pick color it should show a preview of what page will look like. Also have a button in corner where user can still change after that. Have a popup with arrow saying change color here if user wants to change it.
+~~~~
+
+**What this does:** Made the name big and the resolution question smaller, added a color step with a live preview before aiming, and a corner color button with a "Change color here" bubble.
+
+---
+
+## 12-31 19:40
+
+~~~~text
+<pasted_content id="8c34">
+1. Unified Popup & In-Place Live Preview:
+* Keep the color picker inside the same popup window rather than opening a separate modal or window.
+* Show the live color preview in the background as the user selects or hovers over different color options, seeing how the theme updates. 
+
+After a color is picked, let the user begin aiming.
+
+Color choice in environment
+* Move the button closer to the color picker options inside the popup so the flow feels tight and connected.
+* Increase the button's size, padding, and visual contrast so it stands out clearly, and users immediately notice it.
+
+~~~~
+
+**What this does:** Kept the color step in the same popup window with a live preview on hover, put a bigger "Start aiming" button right under the colors, and made the corner color button much easier to notice.
+
+---
+
+
+
+---

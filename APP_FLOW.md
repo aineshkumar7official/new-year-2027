@@ -5,15 +5,20 @@ Opens in the center of the screen as soon as the page loads, with the archery sc
 
 ### Generic link
 1. "Enter your name" (required), then "Next".
-2. "Hi Name!" and an optional New Year's resolution, then "Continue".
+2. "Hi Name!" and "Enter your New Year's resolution" (optional), then "Continue". The name is the largest text.
+3. "Pick your color": a grid of swatches. It is the same popup window, which glides into place, and nothing behind it is dimmed. Pointing at a color (with a mouse) or tapping it changes the page behind right away, so it is a live preview. Right under the colors, a large glowing "Start aiming" button begins the game.
+
+Steps shown at the top: 1 Name, 2 Resolution, 3 Color, 4 Aim.
 
 ### Personal link (?to=Name)
-1. Skips the name and opens on "Hi Name!" with the optional resolution, then "Continue".
+1. Skips the name and opens on "Hi Name!" and "Enter your New Year's resolution" (optional), then "Continue", and the same color step.
+
+Steps shown at the top: 1 Resolution, 2 Color, 3 Aim. Sample: index.html?to=Ainesh, or "Shared link" in index.html?preview.
 
 The name is shown in the regular font here. The special name font is a surprise for the end.
 
 ## 2. Archery scene
-1. The popup closes and shows the view from right behind the arrow: the middle of its three feathers, the arrow running straight ahead through the center of an upright night-blue bow, and a target far across a snowy field. The bow has a golden sight ring to look through, with snow, gold trim and fairy lights. The ring, bow and arrow always share one center line.
+1. The popup closes and shows the view from right behind the arrow: the middle of its three feathers, the arrow running straight ahead through the center of an upright golden bow, and a target far across a snowy field. The bow has a golden sight ring to look through, with snow, gold trim and fairy lights. The ring, bow and arrow always share one center line.
 2. The bow starts pointing away from the target. The top says "Drag to aim at the target" and the button says "Not Ready".
 3. User drags anywhere to line up the aiming ring with the target. The top gives live directions, such as "Keep going up and left", then "Almost! A bit left". The text and ring are color-coded: red for far off, green for getting nearer, gold for lined up and ready to fire.
 4. Once lined up, the aim locks on, the ring turns gold, the button says "Launch" and the top says "Hold and pull back".
@@ -28,7 +33,13 @@ The name is shown in the regular font here. The special name font is a surprise 
 4. The arrow then swoops down and, held like a pen, writes the name in the special font, one letter at a time, like a sparkler. This takes 1 to 3 seconds. It sounds like a pencil on paper, following each stroke and lifting between letters. When it is done, the arrow flies to open sky, glows white-hot, and bursts into sparks with a sparkling pop. After a short empty moment, so it is clear the arrow is gone, a firework that says "2027" goes up.
 5. "Happy New Year 2027!" appears below it, then "MY NEW YEAR'S RESOLUTION:" with the resolution in large text (only if entered), then a "Replay" button that swaps its colors on hover.
 6. Fireworks loop in the background, and about every sixth one says "2027". They aim for the open sky, and a soft dark panel keeps them from covering the words. Each burst has its own sound, and a crackle as its sparks twinkle.
-7. Replay goes back to aiming, with the same name and resolution.
+7. Replay goes back to aiming, with the same name, resolution and color.
+
+### Changing the color later
+1. A large white button with a rainbow ring in the bottom left corner (with the word "Color" on wide screens), while aiming and on the final page, opens the same swatches: Gold (default), Red, Orange, Yellow, Green, Blue, Indigo, Violet, Pink, Silver, Brown, Black, Gray. A bubble with an arrow, "Change color here", points to it for 7 seconds when aiming starts and again on the final page, until the menu has been opened once.
+2. The whole theme changes right away. The bow, arrow and highlights take the bright color, and the surroundings a calmer, darker version, so the bow and arrow stand out.
+3. The aiming colors (red, green, gold) stay the same in every theme, because they have a meaning.
+4. The choice lasts until the page is reloaded.
 
 ## Sound
 1. Aiming: soft ticks that get quicker and higher near the target, then a click when the aim locks on.

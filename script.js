@@ -1,3 +1,131 @@
+// ---------- Color themes ----------
+
+// Every color on the page is written in its Gold version, then shifted to the chosen
+// theme by tint(). Each theme needs only:
+// accent: what gold turns into. night: what the blue night turns into, as
+// [hue, how colorful, how light], where 1 = the same as in Gold. The nights are calmer
+// and darker than their accent, so the bow and arrow always stand out.
+const THEMES = {
+  Gold: null, // the original colors
+  Red: { accent: "#FF6166", night: [18, 0.6, 0.92] },
+  Orange: { accent: "#FF9233", night: [48, 0.42, 0.92] },
+  Yellow: { accent: "#FFEE4A", night: [103, 0.36, 0.92] },
+  Green: { accent: "#4ADE80", night: [160, 0.5, 0.92] },
+  Blue: { accent: "#55AAFF", night: [258, 1, 0.92] },
+  Indigo: { accent: "#9091FF", night: [280, 1, 0.92] },
+  Violet: { accent: "#C08AFF", night: [306, 0.8, 0.92] },
+  Pink: { accent: "#FF8AC8", night: [350, 0.6, 0.92] },
+  Silver: { accent: "#D3DBE6", night: [250, 0.3, 1.1] },
+  Brown: { accent: "#CF9565", night: [55, 0.3, 0.9] },
+  Black: { accent: "#F4F4F4", night: [0, 0, 0.6] },
+  Gray: { accent: "#AEB2B8", night: [260, 0.07, 1.25] },
+};
+let theme = null;
+const tintCache = new Map(); // each color is worked out once per theme
+
+// Colors as lightness, colorfulness and hue (OKLCH), which matches how eyes see them
+function toLch(rgb) {
+  const [r, g, b] = rgb.map((value) => (value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const c = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(a, c), ((Math.atan2(c, a) * 180) / Math.PI + 360) % 360];
+}
+
+function fromLch([light, chroma, hue]) {
+  const a = chroma * Math.cos((hue * Math.PI) / 180);
+  const c = chroma * Math.sin((hue * Math.PI) / 180);
+  const l = (light + 0.3963377774 * a + 0.2158037573 * c) ** 3;
+  const m = (light - 0.1055613458 * a - 0.0638541728 * c) ** 3;
+  const s = (light - 0.0894841775 * a - 1.291485548 * c) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ].map((value) => {
+    const level = Math.min(1, Math.max(0, value));
+    return Math.round(255 * (level <= 0.0031308 ? 12.92 * level : 1.055 * level ** (1 / 2.4) - 0.055));
+  });
+}
+
+const readColor = (color) => (color[0] === "#"
+  ? [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16))
+  : color.split(" ").map(Number));
+const GOLD_LCH = toLch(readColor("#FFD166"));
+
+// A color's red, green and blue in the current theme
+function getTones(color) {
+  if (tintCache.has(color)) return tintCache.get(color);
+  let tones = readColor(color);
+  if (theme) {
+    const [light, chroma, hue] = toLch(tones);
+    const accent = toLch(readColor(theme.accent));
+    const [nightHue, colorful, lightness] = theme.night;
+    const strength = Math.min(1, chroma / GOLD_LCH[1]); // near-white colors stay near-white
+    const toAccent = (turn) => [
+      light * (1 + (accent[0] / GOLD_LCH[0] - 1) * strength), (chroma * accent[1]) / GOLD_LCH[1], accent[2] + turn,
+    ];
+    if (hue > 190 && hue < 325) { // blues: the night, the snow and the ice
+      const keepsLight = Math.min(1, Math.max(0, (light - 0.7) / 0.14));
+      tones = fromLch([light * (lightness + (1 - lightness) * keepsLight), chroma * colorful, nightHue + (hue - 262) * 0.25]);
+    } else if (hue > 30 && hue < 125) tones = fromLch(toAccent((hue - GOLD_LCH[2]) * 0.3)); // golds
+    else tones = fromLch(toAccent(hue < 30 || hue > 325 ? -28 : 28)); // the other fireworks: neighbors of the accent
+  }
+  tintCache.set(color, tones);
+  return tones;
+}
+
+// The same, as text in the style it came in: "#FFD166" or "255 209 102"
+function tint(color) {
+  const tones = getTones(color);
+  return color[0] === "#" ? `#${tones.map((tone) => tone.toString(16).padStart(2, "0")).join("")}` : tones.join(" ");
+}
+
+function mixTones(from, to, amount, alpha = 1) {
+  const end = getTones(to);
+  return `rgb(${getTones(from).map((tone, i) => tone + (end[i] - tone) * amount).join(" ")} / ${alpha})`;
+}
+
+// The Gold versions of the colors in style.css
+const PAGE_COLORS = {
+  "--navy": "11 21 48", "--ice": "143 216 255", "--gold": "255 209 102",
+  "--panel-color": "19 32 70", "--shade": "5 10 26", "--idle": "42 58 102", "--idle-text": "195 211 234",
+};
+
+function setTheme(name) {
+  theme = THEMES[name] ?? null;
+  tintCache.clear();
+  for (const [variable, color] of Object.entries(PAGE_COLORS)) {
+    document.documentElement.style.setProperty(variable, tint(color));
+  }
+  document.querySelector('meta[name="theme-color"]').content = tint("#0B1530");
+
+  // The colors the drawings share
+  GOLD = tint("#FFD166");
+  SPARKLE_COLOR = tint("#8FD8FF");
+  NAVY = tint("#0B1530");
+  LIGHT_COLOR = tint("255 168 66");
+  NIGHT = tint("#1B3270");
+  OUTLINE = tint("#0A1230");
+  HOT = tint("#FFF6DC");
+  BULB_COLORS = [GOLD, SPARKLE_COLOR, SNOW_COLOR];
+  SPARKLE_COLORS = [GOLD, GOLD, SPARKLE_COLOR, SNOW_COLOR];
+  const oldColors = [...FIREWORK_COLORS, yearGlow];
+  yearGlow = tint("255 236 180");
+  FIREWORK_COLORS = ["255 209 102", "143 216 255", "245 249 255", "255 138 160", "124 242 154"].map(tint);
+  const newColors = [...FIREWORK_COLORS, yearGlow];
+  const recolor = (color) => newColors[oldColors.indexOf(color)] ?? color;
+  for (const rocket of fireworks.rockets) rocket.color = recolor(rocket.color);
+  for (const burst of fireworks.bursts) burst.colors = burst.colors.map(recolor);
+  finaleName.style.removeProperty("--burst");
+
+  // Repaint straight away, also when nothing is moving
+  draw();
+  drawScene();
+}
+
 // ---------- Falling snow, drawn on one canvas behind the greeting ----------
 
 const canvas = document.getElementById("snow");
@@ -5,7 +133,7 @@ const ctx = canvas.getContext("2d");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const SNOW_COLOR = "#F5F9FF";
-const SPARKLE_COLOR = "#8FD8FF";
+let SPARKLE_COLOR = "#8FD8FF";
 
 let width = 0;
 let height = 0;
@@ -136,6 +264,13 @@ const nameStep = document.getElementById("name-step");
 const nameInput = document.getElementById("name-input");
 const nameError = document.getElementById("name-error");
 const resolutionStep = document.getElementById("resolution-step");
+const colorStep = document.getElementById("color-step");
+const colorCorner = document.getElementById("color-corner");
+const colorButton = document.getElementById("color-button");
+const colorHint = document.getElementById("color-hint");
+const colorMenu = document.getElementById("color-menu"); // opens from the corner
+let colorHintNeeded = true; // until the corner menu has been opened once
+let colorHintTimer = 0;
 const resolutionInput = document.getElementById("resolution-input");
 const stageTitle = document.getElementById("stage-title");
 const nameElements = document.querySelectorAll("[data-guest-name]");
@@ -184,6 +319,7 @@ function setGuestName(text) {
   for (const element of nameElements) {
     element.textContent = guest.name;
     element.dataset.text = guest.name; // copied by CSS for the firework glow
+    element.parentElement.style.setProperty("--letters", Array.from(guest.name).length + 4); // longer names are smaller
   }
   fitNames();
 }
@@ -198,11 +334,68 @@ document.fonts.addEventListener("loadingdone", () => {
 
 // ---------- Popup: name, then resolution, then the canvas ----------
 
+let personalLink = false; // the name came with the link, so its step is skipped
+
+// The popup is one window: it glides and resizes from one step to the next
+function glidePanel(from, step) {
+  if (!from || reducedMotion.matches) return;
+  const to = step.getBoundingClientRect();
+  const x = from.left + from.width / 2 - (to.left + to.width / 2);
+  const y = from.top + from.height / 2 - (to.top + to.height / 2);
+  step.animate([
+    { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+    { transform: "none" },
+  ], { duration: 320, easing: "cubic-bezier(0.3, 0.9, 0.4, 1)" });
+  for (const child of step.children) {
+    child.animate([{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }], { duration: 320 });
+  }
+}
+
+// While picking a color, the bow waits beside the popup if there is room, so it can be seen
+let waitingAim = null; // where the bow really starts
+function showBowBeside(step) {
+  waitingAim = { ...shot.aim };
+  const gap = (layout.width - step.offsetWidth) / 2;
+  shot.aim = {
+    x: gap > 90 ? (gap / 2 - layout.centerX) / layout.aimRange : -Math.abs(shot.aim.x),
+    y: gap > 90 ? 0 : shot.aim.y,
+  };
+  showStatus();
+  drawScene();
+}
+
+// Then it swings over to where aiming starts
+function swingBowBack() {
+  if (!waitingAim) return;
+  const from = shot.aim;
+  const to = waitingAim;
+  waitingAim = null;
+  const start = performance.now();
+  let latest = from;
+  const step = (time) => {
+    if (drag || shot.phase !== "ready" || shot.aim !== latest) return; // already aiming
+    const amount = reducedMotion.matches ? 1 : smooth((time - start) / 450);
+    latest = { x: mix(from.x, to.x, amount), y: mix(from.y, to.y, amount) };
+    shot.aim = latest;
+    showStatus();
+    drawScene();
+    if (amount < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function showStep(step) {
+  const before = popup.open ? document.querySelector(".panel:not([hidden])")?.getBoundingClientRect() : null;
   nameStep.hidden = step !== nameStep;
   resolutionStep.hidden = step !== resolutionStep;
-  popup.setAttribute("aria-labelledby", step === nameStep ? "name-title" : "resolution-title");
+  colorStep.hidden = step !== colorStep;
+  popup.setAttribute("aria-labelledby", step.querySelector("h2").id);
+  popup.classList.toggle("see-through", step === colorStep); // the real page behind it is the preview
+  for (const item of document.querySelectorAll("[data-name-only]")) item.hidden = personalLink;
   if (!popup.open) popup.showModal();
+  glidePanel(before, step);
+  if (step === colorStep) showBowBeside(step);
+  updateColorCorner();
   fitNames();
 }
 
@@ -229,11 +422,17 @@ nameInput.addEventListener("input", () => {
 resolutionStep.addEventListener("submit", (event) => {
   event.preventDefault();
   guest.resolution = resolutionInput.value.trim(); // blank is fine
+  showStep(colorStep);
+  document.getElementById("color-title").focus({ preventScroll: true });
+});
+
+colorStep.addEventListener("submit", (event) => {
+  event.preventDefault();
   popup.close();
 });
 
-// Also runs for the Escape key or a phone's back gesture: that skips the
-// resolution, but the popup comes back if we still need a name
+// Also runs for the Escape key or a phone's back gesture: that skips
+// the optional steps, but the popup comes back if we still need a name
 popup.addEventListener("close", () => {
   if (!guest.name) {
     showStep(nameStep);
@@ -241,12 +440,15 @@ popup.addEventListener("close", () => {
   }
   window.scrollTo(0, 0);
   stageTitle.focus({ preventScroll: true });
+  swingBowBack();
+  updateColorCorner();
+  showColorHint();
 });
 
 // ---------- Archery scene: first person, with the target far away ----------
 
-const NAVY = "#0B1530";
-const GOLD = "#FFD166";
+let NAVY = "#0B1530";
+let GOLD = "#FFD166";
 const TARGET_DISTANCE = 14; // bigger = further away
 const NOCK_DISTANCE = 0.42; // the arrow's back end, right in front of your eye
 const TIP_DISTANCE = 1.45;
@@ -469,7 +671,7 @@ function getCamera(layout, arrow, view, progress = shot.progress) {
 
 // ---------- Light from the glowing arrowhead ----------
 
-const LIGHT_COLOR = "255 168 66"; // extra orange, because the snow adds blue
+let LIGHT_COLOR = "255 168 66"; // extra orange, because the snow adds blue
 
 function getLight(arrow) {
   let power = 0;
@@ -519,7 +721,7 @@ function drawTreeShadow(x, z, light, camera) {
     Math.max(nearest, z + awayZ * reach + awayX * side),
   );
   const points = [corner(-0.12, 0), corner(-0.45, 2.4), corner(0.45, 2.4), corner(0.12, 0)];
-  scene.fillStyle = `rgb(6 12 32 / ${strength * 0.6})`;
+  scene.fillStyle = `rgb(${tint("6 12 32")} / ${strength * 0.6})`;
   scene.beginPath();
   for (const point of points) scene.lineTo(point.x, point.y);
   scene.fill();
@@ -536,7 +738,7 @@ function drawGround({ width, height, centerX }, camera, light) {
 
   // Faraway mountains
   const glow = Math.min(1, light.power) * light.dim;
-  scene.fillStyle = `rgb(${mix(26, 92, glow)} ${mix(43, 66, glow)} ${mix(85, 92, glow)})`;
+  scene.fillStyle = mixTones("26 43 85", "92 66 92", glow);
   scene.beginPath();
   scene.moveTo(0, horizon);
   const peaks = [0.5, 0.95, 0.4, 0.7, 0.3, 0.6, 1, 0.45, 0.8];
@@ -548,13 +750,13 @@ function drawGround({ width, height, centerX }, camera, light) {
 
   // Snowy field
   const snow = scene.createLinearGradient(0, horizon, 0, height);
-  snow.addColorStop(0, "#6F96C0");
-  snow.addColorStop(0.25, "#3F6192");
-  snow.addColorStop(1, "#1B2D58");
+  snow.addColorStop(0, tint("#6F96C0"));
+  snow.addColorStop(0.25, tint("#3F6192"));
+  snow.addColorStop(1, tint("#1B2D58"));
   scene.fillStyle = snow;
   scene.fillRect(0, horizon - 1, width, height - horizon + 1);
 
-  scene.fillStyle = `rgb(8 16 42 / ${light.dim * 0.35})`;
+  scene.fillStyle = `rgb(${tint("8 16 42")} / ${light.dim * 0.35})`;
   scene.fillRect(0, horizon, width, height);
 
   // Pool of light on the snow, moving along under the arrow
@@ -571,7 +773,7 @@ function drawGround({ width, height, centerX }, camera, light) {
   // A path that narrows towards the target
   const near = camera.project(0.42, 0, camera.z + 0.3);
   const far = camera.project(0.42, 0, TARGET_DISTANCE);
-  scene.fillStyle = "rgb(245 249 255 / 0.1)";
+  scene.fillStyle = `rgb(${tint("245 249 255")} / 0.1)`;
   scene.beginPath();
   scene.moveTo(2 * centerX - near.x, near.y);
   scene.lineTo(2 * centerX - far.x, far.y);
@@ -583,7 +785,7 @@ function drawGround({ width, height, centerX }, camera, light) {
   for (const [x, distance] of BUMPS) {
     if (distance - camera.z < 0.3) continue; // already behind us
     const lit = lightAt(light, x, distance);
-    scene.fillStyle = `rgb(255 ${mix(249, 226, lit)} ${mix(255, 170, lit)} / ${mix(0.2, 0.75, lit)})`;
+    scene.fillStyle = mixTones("245 249 255", "255 226 170", lit, mix(0.2, 0.75, lit));
     const bump = camera.project(x, 0, distance);
     scene.beginPath();
     scene.ellipse(bump.x, bump.y, bump.size * 0.12, bump.size * 0.02, 0, 0, Math.PI * 2);
@@ -601,15 +803,17 @@ function drawTree({ x, y, size }, distance, { lit, side, dim, bulbs, seed }) {
   const haze = Math.min(distance / TARGET_DISTANCE, 1) * 0.5;
   const dark = 1 - dim * 0.4;
   const shade = (color, mist, warm, amount) => mix(mix(color, mist, haze) * dark, warm, amount);
-  const fade = (r, g, b, amount) =>
-    `rgb(${shade(r, 70, 255, amount)} ${shade(g, 104, 178, amount)} ${shade(b, 156, 84, amount)})`;
+  const mist = getTones("70 104 156");
+  const warm = getTones("255 178 84");
+  const fade = (color, amount) =>
+    `rgb(${getTones(color).map((tone, i) => shade(tone, mist[i], warm[i], amount)).join(" ")})`;
 
   for (let i = 0; i < layers; i++) {
     const layerWidth = treeWidth * (1 - i * 0.25);
     const base = y - treeHeight * (0.08 + i * 0.27);
     const peak = base - treeHeight * 0.4;
 
-    scene.fillStyle = fade(20, 37, 80, lit * 0.28);
+    scene.fillStyle = fade("20 37 80", lit * 0.28);
     scene.beginPath();
     scene.moveTo(x, peak);
     scene.lineTo(x + layerWidth / 2, base);
@@ -618,7 +822,7 @@ function drawTree({ x, y, size }, distance, { lit, side, dim, bulbs, seed }) {
 
     // Moonlight down one side, so trees stand out on wide screens before the arrow lights them
     if (layout.wide) {
-      scene.fillStyle = fade(58, 98, 158, lit * 0.28);
+      scene.fillStyle = fade("58 98 158", lit * 0.28);
       scene.beginPath();
       scene.moveTo(x, peak);
       scene.lineTo(x + layerWidth / 2, base);
@@ -628,7 +832,7 @@ function drawTree({ x, y, size }, distance, { lit, side, dim, bulbs, seed }) {
 
     // The side facing the arrow catches its light
     if (lit > 0.02) {
-      scene.fillStyle = fade(20, 37, 80, lit * 0.8);
+      scene.fillStyle = fade("20 37 80", lit * 0.8);
       scene.beginPath();
       scene.moveTo(x, peak);
       scene.lineTo(x + (side * layerWidth) / 2, base);
@@ -637,7 +841,7 @@ function drawTree({ x, y, size }, distance, { lit, side, dim, bulbs, seed }) {
     }
 
     // Snow resting on each layer
-    scene.fillStyle = fade(225, 238, 250, lit * 0.6);
+    scene.fillStyle = fade("225 238 250", lit * 0.6);
     scene.beginPath();
     scene.moveTo(x, peak);
     scene.lineTo(x + layerWidth * 0.2, mix(peak, base, 0.4));
@@ -646,7 +850,7 @@ function drawTree({ x, y, size }, distance, { lit, side, dim, bulbs, seed }) {
     scene.lineTo(x - layerWidth * 0.2, mix(peak, base, 0.4));
     scene.fill();
   }
-  scene.fillStyle = "#0E1A3A";
+  scene.fillStyle = tint("#0E1A3A");
   scene.fillRect(x - treeWidth * 0.05, y - treeHeight * 0.08, treeWidth * 0.1, treeHeight * 0.08);
   if (bulbs > 0) drawTreeLights(x, y, treeWidth, treeHeight, bulbs, seed);
 }
@@ -657,7 +861,7 @@ const BULBS = [
   [-0.24, 0.4], [0.02, 0.43], [0.25, 0.39],
   [-0.12, 0.66], [0.12, 0.69], [0.18, 0.56], [-0.02, 0.77], [0.03, 0.88],
 ];
-const BULB_COLORS = [GOLD, SPARKLE_COLOR, SNOW_COLOR];
+let BULB_COLORS = [GOLD, SPARKLE_COLOR, SNOW_COLOR];
 
 // Festive lights that switch on as the arrow gets close, and stay on
 // Each bulb flickers at its own pace. Slow waves, so nothing strobes.
@@ -694,15 +898,15 @@ function drawTreeLights(x, y, treeWidth, treeHeight, bulbs, seed) {
 function drawTarget({ x, y, radius, footY }) {
   // A warm glow helps you spot it
   const glow = scene.createRadialGradient(x, y, radius * 0.9, x, y, radius * 2.6);
-  glow.addColorStop(0, "rgb(255 209 102 / 0.4)");
-  glow.addColorStop(1, "rgb(255 209 102 / 0)");
+  glow.addColorStop(0, `rgb(${tint("255 209 102")} / 0.4)`);
+  glow.addColorStop(1, `rgb(${tint("255 209 102")} / 0)`);
   scene.fillStyle = glow;
   scene.beginPath();
   scene.arc(x, y, radius * 2.6, 0, Math.PI * 2);
   scene.fill();
 
   // Wooden legs
-  scene.strokeStyle = "#0E1A3A";
+  scene.strokeStyle = tint("#0E1A3A");
   scene.lineWidth = Math.max(2, radius * 0.14);
   scene.beginPath();
   scene.moveTo(x, y);
@@ -752,7 +956,7 @@ function drawArm(from, hand, size) {
   scene.translate(hand.x, hand.y);
   scene.rotate(angle);
 
-  scene.fillStyle = "#24407A"; // sleeve, wider near you
+  scene.fillStyle = tint("#24407A"); // sleeve, wider near you
   scene.beginPath();
   scene.moveTo(-size * 0.9, -size * 0.55);
   scene.lineTo(-length, -size * 1.15);
@@ -791,10 +995,9 @@ function getBow(layout, camera) {
 
 // The bow and arrow share the scene's colors: the trees' night blue, snow, ice,
 // gold and fairy lights. "charge" (0 to 1) is how much energy they have gathered.
-const NIGHT = "#1B3270";
-const NIGHT_LIGHT = "#4A78BE";
-const OUTLINE = "#0A1230";
-const HOT = "#FFF6DC"; // what everything brightens towards
+let NIGHT = "#1B3270";
+let OUTLINE = "#0A1230";
+let HOT = "#FFF6DC"; // what everything brightens towards
 
 // Mixes two colors, such as #0B1530 and #FFD166
 function blend(from, to, amount) {
@@ -892,10 +1095,10 @@ function drawLimb({ at, reach }, side, charge) {
     curl[1].unshift(spot(radius + width));
   }
 
-  // Night-blue wood that turns to gold at the curled tip
+  // Solid accent color, deep at the grip and bright at the curled tip, to stand out from the night
   const wood = scene.createLinearGradient(spine[0].x, spine[0].y, tip.x, tip.y);
-  wood.addColorStop(0, blend(NIGHT, "#8A7FB0", charge * 0.5));
-  wood.addColorStop(0.72, blend("#2F559C", "#E8B96A", charge * 0.6));
+  wood.addColorStop(0, blend(tint("#A86E1C"), GOLD, charge * 0.6));
+  wood.addColorStop(0.72, blend(tint("#E3A63F"), GOLD, charge * 0.8));
   wood.addColorStop(0.9, blend(GOLD, HOT, charge * 0.5));
   wood.addColorStop(1, blend(GOLD, HOT, charge * 0.5));
   scene.strokeStyle = OUTLINE;
@@ -903,10 +1106,10 @@ function drawLimb({ at, reach }, side, charge) {
   scene.fillStyle = wood;
   drawShape([...edges[0], ...curl[0], ...curl[1], ...edges[1]]);
 
-  // Lighter along the top like the moonlit side of the trees, and a gold inlay below
+  // A bright edge along the top, and a dark inlay below
   scene.lineCap = "round";
-  line(along(0.1, 0.8, 0.42), blend(NIGHT_LIGHT, SPARKLE_COLOR, charge), 0.022);
-  line(along(0.12, 0.82, -0.62), GOLD, 0.011);
+  line(along(0.1, 0.8, 0.42), blend(tint("#FFE9B0"), HOT, charge), 0.016);
+  line(along(0.12, 0.82, -0.62), tint("#6B430E"), 0.011);
 
   // Snow resting on top, melting into soft bumps like on the branches
   const snow = along(0.13, 0.78, 1.25);
@@ -916,8 +1119,8 @@ function drawLimb({ at, reach }, side, charge) {
     const fade = Math.min(1, i / 4, (40 - i) / 4);
     snow.push(place(out, half(out) * 1.1 - drip * fade));
   }
-  scene.fillStyle = blend(SNOW_COLOR, "#FFE3A0", charge * 0.7); // catches the golden light
-  scene.strokeStyle = blend("#A9C6EC", "#D79A3C", charge);
+  scene.fillStyle = blend(SNOW_COLOR, tint("#FFE3A0"), charge * 0.7); // catches the golden light
+  scene.strokeStyle = blend(tint("#A9C6EC"), tint("#D79A3C"), charge);
   scene.lineWidth = 0.006 * unit;
   drawShape(snow);
 
@@ -943,10 +1146,10 @@ function drawLimb({ at, reach }, side, charge) {
   scene.save();
   scene.globalCompositeOperation = "lighter";
   line(energy, `rgb(${LIGHT_COLOR} / ${0.2 * charge})`, 0.13);
-  line(energy, `rgb(255 200 90 / ${0.32 * charge})`, 0.05);
+  line(energy, `rgb(${tint("255 200 90")} / ${0.32 * charge})`, 0.05);
   scene.setLineDash([0.06 * unit, 0.13 * unit]);
   scene.lineDashOffset = getChargeTime() * 0.9 * unit; // bright pulses flowing inwards
-  line(energy, `rgb(255 250 230 / ${0.95 * charge})`, 0.02);
+  line(energy, `rgb(${tint("255 250 230")} / ${0.95 * charge})`, 0.02);
   scene.restore();
 }
 
@@ -967,7 +1170,7 @@ function drawGrip(charge) {
     for (let i = 0; i < 3; i++) {
       const turn = (i / 3) * Math.PI + Math.PI / 6;
       const [dx, dy] = [Math.cos(turn) * 0.036, Math.sin(turn) * 0.036];
-      drawLine([[x - dx, -0.004 - dy], [x + dx, -0.004 + dy]], blend(NIGHT, "#FFFFFF", charge), 0.012);
+      drawLine([[x - dx, -0.004 - dy], [x + dx, -0.004 + dy]], blend(NIGHT, tint("#FFFFFF"), charge), 0.012);
     }
   }
 }
@@ -1002,7 +1205,7 @@ function drawString({ ring, tips: [bottom, top] }, hold, open, charge) {
     scene.arc(hold.x, hold.y, open, 0, Math.PI);
     scene.stroke();
   };
-  const color = blend(SNOW_COLOR, "#FFFBEB", charge);
+  const color = blend(SNOW_COLOR, tint("#FFFBEB"), charge);
   const layers = [
     [9 * charge, GOLD, 0.16 * charge], [4 * charge, GOLD, 0.35 * charge],
     [1.2, OUTLINE, 0.7], [0, color, 1],
@@ -1066,7 +1269,7 @@ function drawBow(bow, charge) {
   if (charge > 0) {
     const [from, to] = [Math.PI * (0.5 - charge), Math.PI * (0.5 + charge)];
     circle(`rgb(${LIGHT_COLOR} / 0.3)`, thick * 3, from, to);
-    circle("rgb(255 209 102 / 0.55)", thick * 1.7, from, to);
+    circle(`rgb(${tint("255 209 102")} / 0.55)`, thick * 1.7, from, to);
     circle(HOT, thick * 0.6, from, to);
   }
 
@@ -1088,14 +1291,14 @@ function drawEnergy(x, y, reach, charge) {
   if (charge <= 0.02) return;
   const time = getChargeTime();
   drawGlow(x, y, reach * mix(0.45, 1.1, charge), 0.75 * charge);
-  drawGlow(x, y, reach * mix(0.2, 0.42, charge), 0.5 * charge, 1, "255 244 214");
+  drawGlow(x, y, reach * mix(0.2, 0.42, charge), 0.5 * charge, 1, tint("255 244 214"));
   if (reducedMotion.matches) return;
 
   scene.save();
   scene.globalCompositeOperation = "lighter";
   for (let i = 0; i < 2; i++) {
     const closing = (time * 1.1 + i / 2) % 1;
-    scene.strokeStyle = `rgb(255 209 102 / ${0.8 * charge * Math.sin(closing * Math.PI)})`;
+    scene.strokeStyle = `rgb(${tint("255 209 102")} / ${0.8 * charge * Math.sin(closing * Math.PI)})`;
     scene.lineWidth = mix(1, 3, closing);
     scene.beginPath();
     scene.arc(x, y, reach * mix(0.75, 0.1, closing), 0, Math.PI * 2);
@@ -1142,7 +1345,7 @@ function drawArrowInside() {
   const head = between(tip, end);
   drawGlow(head.x, head.y, 90 * unit, 0.6);
   paintArrow(between(nock, { x: end.x, y: end.y + 60 * unit }), head, mix(wide, 4 * unit, amount), mix(thin, 2 * unit, amount), 1, true);
-  drawGlow(head.x, head.y, 34 * unit, 0.9, 1, "255 244 214");
+  drawGlow(head.x, head.y, 34 * unit, 0.9, 1, tint("255 244 214"));
 }
 
 // The feathers seen from behind: three of them, spread around the arrow's back end
@@ -1177,16 +1380,16 @@ function paintFletching(nock, tip, wide, thin, charge) {
   scene.lineWidth = Math.max(0.6, Math.min(2, wide * 0.15));
 
   // Their far ends, a little further along the arrow, give them depth
-  const deep = blend("#3F6DB4", GOLD, charge * 0.6);
+  const deep = blend(tint("#3F6DB4"), GOLD, charge * 0.6);
   paint(nock.x + Math.cos(ahead) * wide * 0.8, nock.y + Math.sin(ahead) * wide * 0.8, 0.94, () => {
     for (const side of [-1, 1]) halfFeather(side, 0, 1, deep);
   });
-  const lit = (color) => blend(color, "#FFF0B8", charge * 0.55);
+  const lit = (color) => blend(color, tint("#FFF0B8"), charge * 0.55);
   paint(nock.x, nock.y, 1, () => {
     for (const side of [-1, 1]) {
-      halfFeather(side, 0, 1, lit(side < 0 ? SNOW_COLOR : "#CFE6FB"));
+      halfFeather(side, 0, 1, lit(side < 0 ? SNOW_COLOR : tint("#CFE6FB")));
       halfFeather(side, 0.4, 0.58, lit(SPARKLE_COLOR));
-      halfFeather(side, 0.78, 1, lit(side < 0 ? GOLD : "#EDB548"));
+      halfFeather(side, 0.78, 1, lit(side < 0 ? GOLD : tint("#EDB548")));
     }
   });
 
@@ -1200,7 +1403,7 @@ function paintFletching(nock, tip, wide, thin, charge) {
   disc(1.45, OUTLINE);
   disc(1.25, blend(GOLD, HOT, charge * 0.6));
   disc(0.8, blend(NIGHT, GOLD, charge * 0.6));
-  drawLine([[nock.x, nock.y - wide * 0.75], [nock.x, nock.y + wide * 0.75]], blend(SNOW_COLOR, "#FFFFFF", charge), Math.max(1, wide * 0.28));
+  drawLine([[nock.x, nock.y - wide * 0.75], [nock.x, nock.y + wide * 0.75]], blend(SNOW_COLOR, tint("#FFFFFF"), charge), Math.max(1, wide * 0.28));
 }
 
 // Paints an arrow between two points on screen, seen from the side or from behind
@@ -1230,17 +1433,18 @@ function paintArrow(nock, tip, wide, thin, charge, fromBehind = false) {
     });
   }
 
-  // Night-blue shaft with a gold ribbon wound around it
+  // Snow-white shaft, so it stands out from the bow, with a ribbon in the accent color
   const thickAt = (along) => mix(wide, thin, along) * 0.8;
   const band = (from, to, color, extra, slant = 0) => shape(color, [
     [length * (from + slant), -thickAt(from) * extra], [length * (to + slant), -thickAt(to) * extra],
     [length * to, thickAt(to) * extra], [length * from, thickAt(from) * extra],
   ]);
-  band(0, 0.9, blend("#2F559C", GOLD, charge * 0.75), 1);
+  band(0, 0.9, OUTLINE, 1.35);
+  band(0, 0.9, blend(SNOW_COLOR, HOT, charge), 1);
   for (let along = 0.42; along < 0.72; along += 0.085) {
     band(along, along + 0.03, blend(GOLD, HOT, charge * 0.7), 1, 0.03);
   }
-  scene.fillStyle = `rgb(245 249 255 / ${mix(0.45, 0.9, charge)})`; // light edge
+  scene.fillStyle = `rgb(${tint("245 249 255")} / ${mix(0.45, 0.9, charge)})`; // light edge
   scene.beginPath();
   scene.moveTo(length * 0.01, -thickAt(0) * 0.7);
   scene.lineTo(length * 0.88, -thickAt(0.88) * 0.7);
@@ -1256,7 +1460,7 @@ function paintArrow(nock, tip, wide, thin, charge, fromBehind = false) {
     [length * 1.06, 0], [length * 0.95, side * wing * 0.62], [length * 0.85, side * wing], [length * 0.76, 0],
   ]);
   half(SNOW_COLOR, -1);
-  half("#6FBCEB", 1);
+  half(tint("#6FBCEB"), 1);
   shape(blend(GOLD, HOT, charge * 0.8), [
     [length * 0.98, 0], [length * 0.87, -wing * 0.42], [length * 0.82, 0], [length * 0.87, wing * 0.42],
   ]);
@@ -1305,7 +1509,7 @@ function drawHole({ x, y, radius }) {
   scene.arc(x, y, rim, 0, Math.PI * 2);
   scene.fill();
   scene.lineWidth = Math.max(1, radius * 0.012);
-  scene.strokeStyle = "#A8741F";
+  scene.strokeStyle = tint("#A8741F");
   scene.stroke();
   scene.beginPath();
   for (const corner of corners) { // the edges of the blades
@@ -1322,10 +1526,10 @@ function drawHole({ x, y, radius }) {
   scene.fillStyle = NAVY;
   scene.fillRect(0, 0, layout.width, layout.height);
   if (shot.phase === "finale") drawWorld("sky");
-  else drawGlow(x, y, size * 1.1, 0.35, 1, "143 216 255"); // starlight from inside
+  else drawGlow(x, y, size * 1.1, 0.35, 1, tint("143 216 255")); // starlight from inside
   scene.restore();
 
-  scene.strokeStyle = "#FFF4D6"; // glowing edge
+  scene.strokeStyle = tint("#FFF4D6"); // glowing edge
   scene.lineWidth = Math.max(1.5, size * 0.05);
   scene.beginPath();
   for (const corner of corners) scene.lineTo(corner.x, corner.y);
@@ -1353,7 +1557,7 @@ function drawBeam({ tip, nock }, camera) {
   scene.globalCompositeOperation = "lighter";
   scene.translate(head.x, head.y);
   scene.rotate(angle);
-  for (const [spread, color, amount] of [[0.1, LIGHT_COLOR, 0.2], [0.035, "255 236 190", 0.3]]) {
+  for (const [spread, color, amount] of [[0.1, LIGHT_COLOR, 0.2], [0.035, tint("255 236 190"), 0.3]]) {
     const beam = scene.createLinearGradient(0, 0, length, 0);
     beam.addColorStop(0, `rgb(${color} / ${amount * strength})`);
     beam.addColorStop(1, `rgb(${color} / 0)`);
@@ -1368,7 +1572,7 @@ function drawBeam({ tip, nock }, camera) {
 
   scene.save();
   scene.globalCompositeOperation = "lighter";
-  scene.strokeStyle = `rgb(255 226 170 / ${0.2 * strength})`;
+  scene.strokeStyle = `rgb(${tint("255 226 170")} / ${0.2 * strength})`;
   scene.lineCap = "round";
   const reach = Math.hypot(layout.width, layout.height) / 2;
   for (let i = 0; i < 14; i++) {
@@ -1469,7 +1673,7 @@ function drawWorld(view) {
     // Softer up close, so the target keeps its colors
     const soften = mix(1, 0.5, smooth((shot.progress - 0.7) / 0.3));
     drawGlow(head.x, head.y, reach, (inHand ? 0.25 : 0.6) * light.power * soften);
-    if (shot.phase === "flying") drawGlow(head.x, head.y, reach * 0.3, 0.4 * soften, 1, "255 244 214"); // brighter at the tip
+    if (shot.phase === "flying") drawGlow(head.x, head.y, reach * 0.3, 0.4 * soften, 1, tint("255 244 214")); // brighter at the tip
   }
   if (inHand) drawEnergy(nock.x, nock.y, bowSize * 0.85, charge); // gathers around the feathers
   drawArrow(layout, arrow, camera, charge); // in front of its own light, so it stays clear
@@ -1485,19 +1689,19 @@ function drawWorld(view) {
     const from = nock.y - size * 6;
     scene.save();
     scene.globalCompositeOperation = "lighter";
-    drawLine([[nock.x, from], [head.x, head.y]], `rgb(255 190 80 / ${0.35 * charge})`, size * 1.6);
+    drawLine([[nock.x, from], [head.x, head.y]], `rgb(${tint("255 190 80")} / ${0.35 * charge})`, size * 1.6);
     scene.setLineDash([size * 1.2, size * 2.2]);
     scene.lineDashOffset = -getChargeTime() * size * 16;
-    drawLine([[nock.x, from], [head.x, head.y]], `rgb(255 250 225 / ${charge})`, size * 0.5);
+    drawLine([[nock.x, from], [head.x, head.y]], `rgb(${tint("255 250 225")} / ${charge})`, size * 0.5);
     scene.restore();
-    drawGlow(nock.x, nock.y, size * 3, 0.3 * charge, 1, "255 244 214"); // the very center shines
+    drawGlow(nock.x, nock.y, size * 3, 0.3 * charge, 1, tint("255 244 214")); // the very center shines
   }
   scene.restore();
 
   // Short, soft flash
   if (shot.phase === "hit" && !reducedMotion.matches && shot.sinceHit < 0.5) {
     scene.globalAlpha = 0.3 * (1 - shot.sinceHit / 0.5) ** 2;
-    scene.fillStyle = "#FFF4D6";
+    scene.fillStyle = tint("#FFF4D6");
     scene.fillRect(0, 0, width, height);
     scene.globalAlpha = 1;
   }
@@ -1792,7 +1996,7 @@ pauseButton.addEventListener("click", () => setPaused(!sound.paused));
 // ---------- Aiming and launching ----------
 
 const launchButton = document.getElementById("launch");
-const SPARKLE_COLORS = [GOLD, GOLD, SPARKLE_COLOR, SNOW_COLOR];
+let SPARKLE_COLORS = [GOLD, GOLD, SPARKLE_COLOR, SNOW_COLOR];
 const PULL_SECONDS = 0.25; // letting go of a pull that is already far back
 const BUTTON_PULL_SECONDS = 1.1; // the Launch button pulls slowly, so the power-up can be seen
 const FULL_POWER_SECONDS = 0.2; // held at full power before it fires
@@ -1806,6 +2010,7 @@ let trailDebt = 0; // part of a sparkle still owed, so all screens get the same 
 function setPhase(phase) {
   shot.phase = phase;
   stage.dataset.phase = phase;
+  updateColorCorner();
 }
 
 function addSparkle(point, speed, life, size, forward = 0) {
@@ -1921,7 +2126,7 @@ function startLoop() {
 
 // How near the aim is, used to color the text and the aiming ring
 const GREEN = "#7CF29A";
-const STATUS_COLORS = { start: SNOW_COLOR, far: "#FF8080", near: GREEN, close: GREEN, ready: GOLD };
+const STATUS_COLORS = { start: SNOW_COLOR, far: "#FF8080", near: GREEN, close: GREEN, ready: "#FFD166" }; // the same in every theme
 
 function getCloseness() {
   if (shot.aligned) return "ready";
@@ -2149,7 +2354,8 @@ const finaleTitle = document.getElementById("finale-title");
 const finaleName = finaleTitle.querySelector(".name");
 const words = finale.querySelector(".words");
 const finaleResolution = document.getElementById("finale-resolution");
-const FIREWORK_COLORS = ["255 209 102", "143 216 255", "245 249 255", "255 138 160", "124 242 154"];
+let FIREWORK_COLORS = ["255 209 102", "143 216 255", "245 249 255", "255 138 160", "124 242 154"];
+let yearGlow = "255 236 180"; // the lighter sparks in "2027"
 const ROCKET_SECONDS = 0.9;
 const YEAR_EVERY = 6; // every few fireworks, one spells out the year
 const TWINKLES_FROM = 0.4; // share of a burst's life before its sparks twinkle and crackle
@@ -2238,7 +2444,7 @@ function explode({ x, y, color, small = false, year = false, radius }) {
   const willow = kind === "willow";
   fireworks.bursts.push({
     x, y, year,
-    colors: year ? [FIREWORK_COLORS[0], "255 236 180"] : willow ? [FIREWORK_COLORS[0], FIREWORK_COLORS[2]] : [color, pick(FIREWORK_COLORS)],
+    colors: year ? [FIREWORK_COLORS[0], yearGlow] : willow ? [FIREWORK_COLORS[0], FIREWORK_COLORS[2]] : [color, pick(FIREWORK_COLORS)],
     radius: radius ?? (small ? 0.24 : random(0.3, 0.44)),
     gravity: year ? 0.004 : willow ? 0.13 : 0.05, // the year hangs in the air to be read
     life: year ? 3 : small ? 1.1 : willow ? 2.6 : random(1.5, 2),
@@ -2429,7 +2635,7 @@ function drawLighter() {
     const [from, to] = [amount - i * 0.02, amount - (i + 1) * 0.02];
     if (to < 0 || from > 1) continue;
     const [a, b] = [getLighterSpot(from), getLighterSpot(to)];
-    drawLine([[a.x, a.y], [b.x, b.y]], `rgb(255 205 110 / ${0.75 * (1 - i / 24) ** 1.5})`, mix(7, 1.5, i / 24) * unit);
+    drawLine([[a.x, a.y], [b.x, b.y]], `rgb(${tint("255 205 110")} / ${0.75 * (1 - i / 24) ** 1.5})`, mix(7, 1.5, i / 24) * unit);
   }
   for (let i = 0; i < 90; i++) {
     const age = i / 90; // seconds since the arrow was there, up to about half
@@ -2448,7 +2654,7 @@ function drawLighter() {
   const angle = getLighterAngle(Math.min(1, amount));
   drawGlow(tip.x, tip.y, 90 * unit, 0.6);
   paintArrowAt(tip, angle, mix(60, 84, smooth(amount * 3)) * unit, unit);
-  drawGlow(tip.x, tip.y, 34 * unit * random(0.85, 1.15), 0.95, 1, "255 244 214");
+  drawGlow(tip.x, tip.y, 34 * unit * random(0.85, 1.15), 0.95, 1, tint("255 244 214"));
 }
 
 // A glowing arrow whose tip is at the given point
@@ -2494,7 +2700,7 @@ function startFinale() {
   if (reducedMotion.matches) {
     // A still picture: fireworks frozen mid-burst, everything visible at once
     shot.finaleTime = 10;
-    finale.classList.add("lit");
+    showWords();
     for (const [x, y] of [[0.2, 0.16], [0.8, 0.2]]) explode({ x, y, color: pick(FIREWORK_COLORS) });
     explode({ ...getYearSky(), year: true, color: FIREWORK_COLORS[0] });
     for (const burst of fireworks.bursts) burst.age = 0.7;
@@ -2507,6 +2713,7 @@ function startFinale() {
 }
 
 function endFinale() {
+  closeColorMenu();
   pauseButton.hidden = true;
   if (sound.paused) setPaused(false);
   writer.active = false;
@@ -2521,6 +2728,138 @@ window.addEventListener("resize", () => {
   finishWriting();
   fitPanel();
 });
+
+// ---------- Colors: a popup step, then a button in the corner ----------
+
+const colorLists = document.querySelectorAll(".color-list"); // the popup step has its own
+
+for (const list of colorLists) {
+  for (const [name, colors] of Object.entries(THEMES)) {
+    const option = document.createElement("li");
+    option.className = "color-option";
+    option.setAttribute("role", "option");
+    option.dataset.color = name;
+    option.style.setProperty("--swatch", name === "Black" ? "#111111" : colors?.accent ?? "#FFD166");
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    option.append(swatch, name);
+    list.append(option);
+  }
+
+  list.addEventListener("click", (event) => {
+    const option = event.target.closest(".color-option");
+    if (!option) return;
+    chooseColor(option.dataset.color);
+    if (list === colorMenu) setTimeout(closeColorMenu, 260, true); // long enough to see the check mark move
+  });
+
+  // With a mouse, pointing at a color already shows it. Moving away brings back the chosen one.
+  list.addEventListener("pointerover", (event) => {
+    const option = event.target.closest(".color-option");
+    if (option && event.pointerType === "mouse") previewColor(option.dataset.color);
+  });
+  list.addEventListener("pointerleave", () => previewColor(chosenColor));
+
+  // Arrow keys move through the colors and show each one right away
+  list.addEventListener("keydown", (event) => {
+    const options = [...list.children];
+    const columns = getComputedStyle(list).gridTemplateColumns.split(" ").length;
+    const last = options.length - 1;
+    const steps = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns, Home: -last, End: last };
+    if (event.key in steps) {
+      event.preventDefault();
+      const next = options[Math.min(last, Math.max(0, options.indexOf(document.activeElement) + steps[event.key]))];
+      chooseColor(next.dataset.color);
+      next.focus({ preventScroll: true });
+    } else if (event.key === "Enter" && list !== colorMenu) {
+      colorStep.requestSubmit();
+    } else if (list === colorMenu && ["Enter", " ", "Escape", "Tab"].includes(event.key)) {
+      event.preventDefault();
+      closeColorMenu(true);
+    }
+  });
+}
+
+let chosenColor = "Gold";
+let shownColor = "Gold"; // differs from the chosen one while pointing at another
+function previewColor(name) {
+  if (name === shownColor) return;
+  shownColor = name;
+  setTheme(name);
+}
+
+function markColor(name) {
+  chosenColor = name;
+  for (const option of document.querySelectorAll(".color-option")) {
+    const chosen = option.dataset.color === name;
+    option.setAttribute("aria-selected", String(chosen));
+    option.tabIndex = chosen ? 0 : -1;
+    if (chosen) colorButton.style.setProperty("--swatch", option.style.getPropertyValue("--swatch"));
+  }
+  colorButton.setAttribute("aria-label", `Change color, now ${name}`);
+}
+markColor("Gold");
+
+function chooseColor(name) {
+  markColor(name);
+  previewColor(name);
+}
+
+const isColorMenuOpen = () => colorButton.getAttribute("aria-expanded") === "true";
+
+function openColorMenu() {
+  hideColorHint();
+  colorHintNeeded = false; // they found it
+  colorButton.setAttribute("aria-expanded", "true");
+  colorMenu.inert = false;
+  colorMenu.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+}
+
+function closeColorMenu(returnFocus = false) {
+  if (!isColorMenuOpen()) return;
+  colorButton.setAttribute("aria-expanded", "false");
+  if (returnFocus) colorButton.focus({ preventScroll: true });
+  colorMenu.inert = true;
+  previewColor(chosenColor);
+}
+
+// There while aiming and on the final page, but not while the arrow flies
+function updateColorCorner() {
+  const visible = !popup.open && (shot.phase === "ready" || shot.phase === "finale");
+  if (!visible) {
+    closeColorMenu();
+    hideColorHint();
+  }
+  colorCorner.hidden = !visible;
+}
+
+// "Change color here", for a few seconds: once aiming starts, and again on the final page
+const HINT_SECONDS = 7;
+function showColorHint() {
+  if (!colorHintNeeded || colorCorner.hidden) return;
+  clearTimeout(colorHintTimer);
+  colorHint.classList.add("shown");
+  colorHintTimer = setTimeout(hideColorHint, HINT_SECONDS * 1000);
+}
+
+function hideColorHint() {
+  clearTimeout(colorHintTimer);
+  colorHint.classList.remove("shown");
+}
+
+colorButton.addEventListener("click", () => (isColorMenuOpen() ? closeColorMenu() : openColorMenu()));
+
+// A tap anywhere else closes it
+document.addEventListener("pointerdown", (event) => {
+  if (!event.target.closest("#color-corner")) closeColorMenu();
+});
+window.addEventListener("resize", () => closeColorMenu());
+
+// The name is written: show the other words
+function showWords() {
+  finale.classList.add("lit");
+  showColorHint();
+}
 
 document.getElementById("replay").addEventListener("click", () => {
   resetShot();
@@ -2719,7 +3058,7 @@ function prepareWriter() {
     const context = ink.getContext("2d");
     context.scale(scale, scale);
     context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    context.fillStyle = "#FFE9B8"; // warm, as if still glowing
+    context.fillStyle = tint("#FFE9B8"); // warm, as if still glowing
     const lineText = text.slice(line[0].from, line.at(-1).to);
     const { fontBoundingBoxAscent } = context.measureText(lineText);
     const lineLeft = Math.min(...line.map((item) => item.left));
@@ -2884,7 +3223,7 @@ function updateVanish(seconds) {
   }
 
   writer.gone = true;
-  finale.classList.add("lit"); // the real text takes over, and the other words appear
+  showWords(); // the real text takes over, and the other words appear
   playSimple("vanish", 1, 0.9);
   const burst = (x, y, slowest, fastest, life, size) => {
     const angle = random(0, Math.PI * 2);
@@ -2913,12 +3252,12 @@ function drawVanish() {
   const left = (1 - age / 0.7) ** 1.5;
   const radius = 150 * unit;
   const flash = pen.createRadialGradient(sky.x, sky.y, 0, sky.x, sky.y, radius);
-  flash.addColorStop(0, `rgb(255 252 235 / ${left})`);
-  flash.addColorStop(0.25, `rgb(255 214 120 / ${0.7 * left})`);
-  flash.addColorStop(1, "rgb(255 168 66 / 0)");
+  flash.addColorStop(0, `rgb(${tint("255 252 235")} / ${left})`);
+  flash.addColorStop(0.25, `rgb(${tint("255 214 120")} / ${0.7 * left})`);
+  flash.addColorStop(1, `rgb(${tint("255 168 66")} / 0)`);
   pen.fillStyle = flash;
   pen.fillRect(sky.x - radius, sky.y - radius, radius * 2, radius * 2);
-  pen.strokeStyle = `rgb(255 233 184 / ${left})`;
+  pen.strokeStyle = `rgb(${tint("255 233 184")} / ${left})`;
   pen.lineWidth = 5 * unit * left;
   pen.beginPath();
   pen.arc(sky.x, sky.y, mix(10, 140, spread) * unit, 0, Math.PI * 2);
@@ -2965,9 +3304,9 @@ function drawWriter() {
     const radius = mix(Math.max(16, 40 * size), 105 * unit, heat) * random(0.85, 1.12);
     const middle = { x: spot.x, y: spot.y + 45 * unit * heat };
     const glow = pen.createRadialGradient(middle.x, middle.y, 0, middle.x, middle.y, radius);
-    glow.addColorStop(0, "rgb(255 255 240 / 1)");
-    glow.addColorStop(0.18, "rgb(255 220 130 / 0.9)");
-    glow.addColorStop(1, "rgb(255 168 66 / 0)");
+    glow.addColorStop(0, `rgb(${tint("255 255 240")} / 1)`);
+    glow.addColorStop(0.18, `rgb(${tint("255 220 130")} / 0.9)`);
+    glow.addColorStop(1, `rgb(${tint("255 168 66")} / 0)`);
     pen.fillStyle = glow;
     pen.fillRect(middle.x - radius, middle.y - radius, radius * 2, radius * 2);
   }
@@ -2987,7 +3326,7 @@ function finishWriting() {
     fireworks.nextLaunch = shot.finaleTime + 0.1;
     fireworks.volley = 3;
   }
-  finale.classList.add("lit");
+  showWords();
 }
 
 // ---------- Start ----------
@@ -2995,7 +3334,8 @@ function finishWriting() {
 const params = new URLSearchParams(window.location.search);
 setGuestName(params.get("to"));
 
-if (guest.name) {
+personalLink = Boolean(guest.name);
+if (personalLink) {
   showStep(resolutionStep); // personal link: we already know the name
   document.getElementById("resolution-title").focus();
 } else {
@@ -3014,6 +3354,7 @@ if (params.has("preview")) {
     nameInput.value = guest.name;
     resolutionInput.value = "Read one book every month";
 
+    personalLink = view === "personal";
     resetShot();
     if (view === "finale") {
       guest.resolution = resolutionInput.value;
@@ -3021,7 +3362,7 @@ if (params.has("preview")) {
       Object.assign(shot, { aim: { x: 0, y: 0 }, aligned: true, pull: 1, progress: 1, sinceHit: 2 });
       startFinale();
     } else if (view === "canvas") popup.close();
-    else showStep(view === "name" ? nameStep : resolutionStep);
+    else showStep({ name: nameStep, color: colorStep }[view] ?? resolutionStep);
     syncBar();
   };
 
@@ -3029,7 +3370,7 @@ if (params.has("preview")) {
   const syncBar = () => {
     (popup.open ? popup : document.body).append(bar);
     const landed = shot.phase === "finale" ? "finale" : "canvas";
-    const current = !popup.open ? landed : nameStep.hidden ? "resolution" : "name";
+    const current = !popup.open ? landed : !nameStep.hidden ? "name" : !colorStep.hidden ? "color" : personalLink ? "personal" : "resolution";
     for (const button of bar.children) {
       button.setAttribute("aria-pressed", String(button.dataset.view === current));
     }
@@ -3041,6 +3382,7 @@ if (params.has("preview")) {
   });
   popup.addEventListener("close", syncBar);
   nameStep.addEventListener("submit", syncBar);
+  resolutionStep.addEventListener("submit", syncBar);
 
-  showView(params.has("to") ? "resolution" : "name");
+  showView(params.has("to") ? "personal" : "name");
 }
