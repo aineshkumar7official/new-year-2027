@@ -39,11 +39,12 @@ The name is shown in the regular font here. The special name font is a surprise 
 9. Replay goes back to aiming, with the same name, resolution and color.
 
 ### Share
-1. Where the device has a share menu, Share opens it with a short message and the general link.
-2. Where it doesn't, or if the menu fails, the link is copied and "Link copied!" shows for a moment. If copying is blocked too, the link itself is shown so it can be copied by hand.
-3. Closing the share menu does nothing.
-4. Only the general link is shared, never the name or resolution.
-5. The general link is SITE_URL, in settings.js. If it is empty, Share uses the current page address with everything after "?" or "#" removed.
+1. Share opens a small window with "Send to a friend" and "Send link". The X, a tap outside or Esc closes it.
+2. "Send link" shares the general link: SITE_URL, in settings.js. If that is empty, it uses the current page address with everything after "?" or "#" removed.
+3. "Send to a friend" asks for a name and makes SITE_URL + wish/?to=Name&id=friend. "Share" sends it and "Copy link" copies it. An empty name shows "Please enter a name".
+4. Sharing opens the device's share menu with a short message and the link. Where there is no menu, or it fails, the link is copied and "Link copied!" shows for a moment. If copying is blocked too, the link itself is shown so it can be copied by hand.
+5. Closing the share menu does nothing, and the friend's name stays in the box to try again.
+6. The friend's name only goes into the link. It is never saved or counted, and the box is emptied when the window closes. The user's own name and resolution are never shared.
 
 ### Changing the color later
 1. While aiming, a large button with a rainbow ring around its swatch sits in the bottom left corner (with the words "Change color" on wide screens). On the final page it is the first of the four buttons at the bottom. It opens the same swatches: Gold (default), Red, Orange, Yellow, Green, Blue, Indigo, Violet, Pink, Silver, Brown, Black, Gray. A bubble with an arrow, "Change color here", points to it for 7 seconds when aiming starts.
@@ -53,7 +54,7 @@ The name is shown in the regular font here. The special name font is a surprise 
 
 ## Launch counter
 1. Only the greeting (index.html) uses GoatCounter. Opening the page sends nothing.
-2. When an arrow launches, it sends one event: "launch-7" for a link with id=7, or "launch-general" without an id. It counts once per page load, so Replay doesn't count again.
+2. When an arrow launches, it sends one event: "launch-7" for a link with id=7, "launch-friend" for links made with "Send to a friend" (all together, never who), or "launch-general" without an id. It counts once per page load, so Replay doesn't count again.
 3. The name, the resolution, the page address and the page before it are never sent.
 4. If the counter is blocked or doesn't load, the greeting works the same and that launch isn't counted.
 5. Opening the file from a computer, and the ?preview page, are not counted.
@@ -75,6 +76,11 @@ The name is shown in the regular font here. The special name font is a surprise 
 6. Names over 30 characters get a warning that shows how the greeting will cut them.
 7. Numbers follow the order of the list, so new names go at the end. Old links keep working either way.
 8. Names stay in the open page only. They are not saved or uploaded, and are gone after a reload.
+
+## Link previews and icon
+1. Chat apps show a cover with the link: "Happy New Year 2027! Make your wish" for the general link, and "Your New Year wish is here" for personal links (wish/).
+2. Everyone with a personal link sees the same cover. The name is never in the preview.
+3. The tab icon is a gold "2027" on navy, as 20 over 27 so it can be read when small. It is also the icon on an iPhone home screen.
 
 ## What if something is missing
 - Empty or blank name in the link: use the generic link flow.

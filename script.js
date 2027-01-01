@@ -2209,13 +2209,14 @@ function startOffTarget() {
 // ---------- Launch counter ----------
 
 // Tells GoatCounter that an arrow was launched: once per page load, so Replay doesn't count.
-// It sends "launch-7" for a link with id=7, or "launch-general" without one, never the name.
+// It sends "launch-7" for a link with id=7, "launch-friend" for a link made with "Send to a
+// friend", or "launch-general" without an id. Never a name.
 let launchCounted = false;
 function countLaunch() {
   if (launchCounted || params.has("preview")) return;
   launchCounted = true;
   const id = params.get("id") ?? "";
-  const label = /^\d{1,6}$/.test(id) ? `launch-${id}` : "launch-general"; // only a plain number, so no text gets in
+  const label = /^(\d{1,6}|friend)$/.test(id) ? `launch-${id}` : "launch-general"; // no other text gets in
   try {
     const counter = window.goatcounter;
     // GoatCounter also adds everything after the "?" in the address (q), which has the name.
@@ -2923,7 +2924,14 @@ function showShareStatus(text, seconds = 2.5) {
   clearTimeout(shareStatusTimer);
   shareStatus.textContent = text;
   shareStatus.classList.add("shown");
-  shareStatusTimer = setTimeout(() => shareStatus.classList.remove("shown"), seconds * 1000);
+  shareStatusTimer = setTimeout(hideShareStatus, seconds * 1000);
+}
+
+// Also empties it once it has faded, because a link shown to copy by hand can have a name in it
+function hideShareStatus() {
+  clearTimeout(shareStatusTimer);
+  shareStatus.classList.remove("shown");
+  shareStatusTimer = setTimeout(() => { shareStatus.textContent = ""; }, 300);
 }
 
 // The older way to copy, for browsers that don't allow the newer one
@@ -2959,16 +2967,93 @@ async function copyLink(link) {
   else showShareStatus(`Copy this link: ${link}`, 12); // can be selected by hand
 }
 
-document.getElementById("share").addEventListener("click", async () => {
-  const link = getShareLink();
+// Opens the device's share menu, or copies the link if there is none. If they close the
+// menu without sending, the window stays open so they can try again.
+async function sendLink(link) {
   const message = { text: SHARE_MESSAGE, url: link };
-  if (!navigator.share || (navigator.canShare && !navigator.canShare(message))) return copyLink(link);
-  try {
-    await navigator.share(message);
-  } catch (error) {
-    // AbortError: they closed the share menu. InvalidStateError: it is already open.
-    if (error.name !== "AbortError" && error.name !== "InvalidStateError") await copyLink(link);
+  if (navigator.share && (!navigator.canShare || navigator.canShare(message))) {
+    try {
+      await navigator.share(message);
+      sharePopup.close();
+      return;
+    } catch (error) {
+      // AbortError: they closed the share menu. InvalidStateError: it is already open.
+      if (error.name === "AbortError" || error.name === "InvalidStateError") return;
+    }
   }
+  await closeAndCopy(link);
+}
+
+// Closes the window first, so "Link copied!" isn't hidden behind it
+function closeAndCopy(link) {
+  sharePopup.close();
+  return copyLink(link);
+}
+
+// ---------- Share window: "Send to a friend" or "Send link" ----------
+
+const sharePopup = document.getElementById("share-popup");
+const shareChoice = document.getElementById("share-choice");
+const friendStep = document.getElementById("friend-step");
+const friendInput = document.getElementById("friend-input");
+const friendError = document.getElementById("friend-error");
+
+function showShareStep(step) {
+  shareChoice.hidden = step !== shareChoice;
+  friendStep.hidden = step !== friendStep;
+  sharePopup.setAttribute("aria-labelledby", step.querySelector("h2").id);
+}
+
+function clearFriendError() {
+  friendError.textContent = "";
+  friendInput.removeAttribute("aria-invalid");
+}
+
+// The link for the name in the box, or "" (with a message) if there is none. The name only
+// goes into the link: it is never saved, and the launch counter only ever gets "friend".
+function getFriendLink() {
+  const name = cleanName(friendInput.value);
+  if (name) return `${getShareLink().replace(/[^/]*$/, "")}wish/?to=${encodeURIComponent(name)}&id=friend`;
+  friendError.textContent = "Please enter a name";
+  friendInput.setAttribute("aria-invalid", "true");
+  friendInput.focus();
+  return "";
+}
+
+document.getElementById("share").addEventListener("click", () => {
+  hideShareStatus();
+  showShareStep(shareChoice);
+  sharePopup.showModal();
+  document.getElementById("share-friend").focus();
+});
+
+document.getElementById("share-general").addEventListener("click", () => sendLink(getShareLink()));
+
+document.getElementById("share-friend").addEventListener("click", () => {
+  showShareStep(friendStep);
+  friendInput.focus();
+});
+
+friendInput.addEventListener("input", clearFriendError);
+
+friendStep.addEventListener("submit", (event) => {
+  event.preventDefault(); // stay on this page
+  const link = getFriendLink();
+  if (link) sendLink(link);
+});
+
+document.getElementById("friend-copy").addEventListener("click", () => {
+  const link = getFriendLink();
+  if (link) closeAndCopy(link);
+});
+
+// Closes with the X, a tap outside, or Esc (built in). The name is forgotten right away.
+sharePopup.addEventListener("click", (event) => {
+  if (event.target === sharePopup || event.target.closest(".share-close")) sharePopup.close();
+});
+sharePopup.addEventListener("close", () => {
+  friendInput.value = "";
+  clearFriendError();
 });
 
 // ---------- Sparkler writing: draws the name one letter at a time ----------

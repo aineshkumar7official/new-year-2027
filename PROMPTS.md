@@ -722,3 +722,93 @@ The plan is OK and add this "Launches are counted anonymously."
 ---
 =======
 >>>>>>> Stashed changes
+
+## 12-31 22:32
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+Add a "2027" favicon (gold on navy, SVG plus PNG and
+apple-touch-icon). Make two 1200x630 covers: "Happy New Year
+2027! Make your wish" and "Your New Year wish is here". Add
+Open Graph and Twitter tags with full
+https://aineshkumar7official.github.io/new-year-2027/ URLs:
+the general cover in index.html, the personal one in the
+existing wish/index.html. Keep its redirect.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan for a 2027 icon and two link preview covers.
+
+---
+
+## 12-31 22:34
+
+~~~~text
+Yes this works. Also just make sure that with these link maker that aspect ratio and fill content is working right and scrolling animation that was fixed earlier.
+~~~~
+
+**What this does:** Approves the plan, so the icon, covers and preview tags are added, and the page size and steady name are checked again on links from the link maker.
+
+---
+
+## 12-31 22:39
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+On the final screen, make the Share button offer "Send to a
+friend" and "Send link". "Send to a friend" asks for a name,
+builds SITE_URL + wish/?to=Name&id=friend (URL-encoded) and
+shares it, with copy link as the fallback. Don't save or
+track the name.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan to let Share send a personal link to a friend.
+
+---
+
+## 12-31 22:40
+
+~~~~text
+Yes plan is okay, remember to keep friends name anonymous as well.
+~~~~
+
+**What this does:** Approves the plan, so Share now offers "Send to a friend" and "Send link", and a friend's name is never saved or counted.
+
+---
+
+## 12-31 22:44
+
+~~~~text
+<task-notification>
+<task-id>buh940i2c</task-id>
+<tool-use-id>toolu_01CgRtDpvmBsS5Pj1rVQ9JG3</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-aineshkumar-Desktop-Projects-new-year-2027/de8a7472-3523-4a7a-b89a-194ad66d80f0/tasks/buh940i2c.output</output-file>
+<status>completed</status>
+<summary>Background command "cd /Users/aineshkumar/Desktop/Projects/new-year-2027; S=/private/tmp/claude-501/s/223058541733/scratchpad
+python3 - &lt;&lt;'E'
+s=open('script.js').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,a; s=s.replace(a,b)
+r('''  shareStatusTimer = setTimeout(() =&gt; shareStatus.classList.remove("shown"), seconds * 1000);
+}
+''','''  shareStatusTimer = setTimeout(hideShareStatus, seconds * 1000);
+}
+
+// Also empties it once it has faded, because a link shown to copy by hand can have 
+
+... [2347 characters truncated] ...
+
+7].txt | sort | uniq -c; grep -o "fps [0-9]*" sp.txt | sort | uniq -c
+cd /Users/aineshkumar/Desktop/Projects/new-year-2027; grep -c "(pending" PROMPTS.md; git status -s; git merge-tree --write-tree HEAD origin/main &gt;/dev/null &amp;&amp; echo clean; open -a "Google Chrome" index.html" completed (exit code 0)</summary>
+</task-notification>
+~~~~
+
+**What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
+
+---
