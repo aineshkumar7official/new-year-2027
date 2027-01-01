@@ -678,6 +678,7 @@ python3 $S/bounce.py &amp;&amp; node --check script.js &amp;&amp; git diff --sta
 **What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
 
 ---
+<<<<<<< Updated upstream
 
 ## 12-31 22:10
 
@@ -719,3 +720,5 @@ The plan is OK and add this "Launches are counted anonymously."
 **What this does:** Approves the plan, so each launch is now counted once per page load without the name, with a small footer note that says so.
 
 ---
+=======
+>>>>>>> Stashed changes
