@@ -34,6 +34,7 @@
   --idle: 42 58 102;
   --idle-text: 195 211 234;
   --snow: #F5F9FF;
+  --note-line: 1.25rem; /* the footer's second line; 0 where everything fits on one */
 
   --font-name: "Pesta Tahun Baru", "Cinzel Decorative", serif;
   --font-greeting: "Cinzel Decorative", serif;
@@ -243,7 +244,7 @@ main {
 
 .finale {
   /* The bottom is kept free for the buttons */
-  padding: 1.5rem 1.25rem max(12vh, 7.5rem + env(safe-area-inset-bottom));
+  padding: 1.5rem 1.25rem max(12vh, 7.5rem + var(--note-line) + env(safe-area-inset-bottom));
   overflow: hidden; /* for older browsers */
   overflow: clip; /* the writing canvas can't make the page scroll */
 }
@@ -900,7 +901,7 @@ main {
 /* Final page: one joined bar, with the icon above the word on phones */
 .actions[data-phase="finale"] {
   right: calc(0.5rem + env(safe-area-inset-right));
-  bottom: calc(3rem + env(safe-area-inset-bottom)); /* above the footer */
+  bottom: calc(3rem + var(--note-line) + env(safe-area-inset-bottom)); /* above the footer */
   left: calc(0.5rem + env(safe-area-inset-left));
   display: grid;
   grid-template-columns: 1.45fr 1fr 1fr 1fr; /* "Change color" is the longest */
@@ -1009,8 +1010,9 @@ main {
   inset: auto 0 0;
   z-index: 2;
   display: none;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 0.25rem;
+  column-gap: 0.25rem;
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: rgb(var(--navy) / 0.8); /* readable over the trees */
   font-size: 0.8125rem;
@@ -1044,6 +1046,29 @@ main {
   text-underline-offset: 0.2em;
 }
 
+.count-note {
+  flex-basis: 100%;
+  height: var(--note-line);
+  color: rgb(var(--idle-text));
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-align: center;
+}
+
+/* Wide screens and phones held sideways: all on one line */
+@media (min-width: 34rem) {
+  :root {
+    --note-line: 0rem;
+  }
+
+  .count-note {
+    flex-basis: auto;
+    align-self: center;
+    height: auto;
+    padding: 0 0.5rem;
+  }
+}
+
 .credits a:focus-visible {
   outline: 2px solid rgb(var(--gold));
   outline-offset: -4px;
@@ -1054,7 +1079,7 @@ main {
 .share-status {
   position: fixed;
   left: 50%;
-  bottom: calc(7.25rem + env(safe-area-inset-bottom)); /* just above the buttons */
+  bottom: calc(7.25rem + var(--note-line) + env(safe-area-inset-bottom)); /* just above the buttons */
   z-index: 4;
   width: max-content;
   max-width: calc(100vw - 2rem);

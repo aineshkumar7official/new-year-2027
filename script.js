@@ -2206,8 +2206,32 @@ function startOffTarget() {
   shot.aim = { x: side * random(0.75, 1), y: random(-0.3, 0.4) };
 }
 
+// ---------- Launch counter ----------
+
+// Tells GoatCounter that an arrow was launched: once per page load, so Replay doesn't count.
+// It sends "launch-7" for a link with id=7, or "launch-general" without one, never the name.
+let launchCounted = false;
+function countLaunch() {
+  if (launchCounted || params.has("preview")) return;
+  launchCounted = true;
+  const id = params.get("id") ?? "";
+  const label = /^\d{1,6}$/.test(id) ? `launch-${id}` : "launch-general"; // only a plain number, so no text gets in
+  try {
+    const counter = window.goatcounter;
+    // GoatCounter also adds everything after the "?" in the address (q), which has the name.
+    // Take it out again before anything is sent.
+    const getData = counter.get_data;
+    counter.get_data = (...options) => ({ ...getData(...options), q: "" });
+    // The empty referrer keeps out the address of the page before, which can have the name too
+    counter.count({ event: true, path: label, title: label, referrer: "" });
+  } catch {
+    // Blocked or not loaded: this launch isn't counted, and nothing else changes
+  }
+}
+
 function launch() {
   if (shot.phase !== "ready" || !shot.aligned || popup.open) return;
+  countLaunch();
 
   if (reducedMotion.matches) {
     shot.pull = 1;

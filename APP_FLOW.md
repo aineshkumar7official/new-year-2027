@@ -35,7 +35,7 @@ The name is shown in the regular font here. The special name font is a surprise 
 5. "Happy New Year 2027!" appears below it, then "MY NEW YEAR'S RESOLUTION:" with the resolution in large text (only if entered).
 6. Fireworks loop in the background, and about every sixth one says "2027". They aim for the open sky, and a soft dark panel keeps them from covering the words. Each burst has its own sound, and a crackle as its sparks twinkle.
 7. Four buttons form one joined bar at the bottom of the screen, with no space between them: "Change color" (filled with the current color), "Replay" (ice blue), "Mute" (frosty lavender) and "Share" (frosted pine). The last three are the same in every theme. On phones the icon sits above the word. They are always at least 44px tall, and turn white on hover.
-8. Below the buttons, only on this page, a small quiet footer says "Made by @akpursuitsofficial" (the handle is bold, in the highlight color) and opens Instagram in a new tab. Next to it, a smaller "All my links" opens LINKTREE_URL (in settings.js) in a new tab. It is hidden while that setting is empty.
+8. Below the buttons, only on this page, a small quiet footer says "Made by @akpursuitsofficial" (the handle is bold, in the highlight color) and opens Instagram in a new tab. Next to it, a smaller "All my links" opens LINKTREE_URL (in settings.js) in a new tab. It is hidden while that setting is empty. A small note says "Launches are counted anonymously."
 9. Replay goes back to aiming, with the same name, resolution and color.
 
 ### Share
@@ -50,6 +50,13 @@ The name is shown in the regular font here. The special name font is a surprise 
 2. The whole theme changes right away. The bow, arrow and highlights take the bright color, and the surroundings a calmer, darker version, so the bow and arrow stand out.
 3. The aiming colors (red, green, gold) stay the same in every theme, because they have a meaning.
 4. The choice lasts until the page is reloaded.
+
+## Launch counter
+1. Only the greeting (index.html) uses GoatCounter. Opening the page sends nothing.
+2. When an arrow launches, it sends one event: "launch-7" for a link with id=7, or "launch-general" without an id. It counts once per page load, so Replay doesn't count again.
+3. The name, the resolution, the page address and the page before it are never sent.
+4. If the counter is blocked or doesn't load, the greeting works the same and that launch isn't counted.
+5. Opening the file from a computer, and the ?preview page, are not counted.
 
 ## Sound
 1. Aiming: soft ticks that get quicker and higher near the target, then a click when the aim locks on.

@@ -688,3 +688,34 @@ Yes the plan is OK
 **What this does:** Approves the link maker plan, so links.html now turns a list of names into personal links, and wish/ opens the greeting with the right name.
 
 ---
+
+## 12-31 22:15
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+Add GoatCounter to index.html only, using
+https://ainesh2027.goatcounter.com/count with no_onload: true
+so page addresses with names aren't sent. When the arrow
+launches, call window.goatcounter.count with event: true,
+path "launch-" + id (or "launch-general" if there's no id),
+and the same text as the title. Count once per page load. If
+the counter is blocked, the site must still work. Add a small
+footer note: "Launches are counted anonymously."
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan to count arrow launches with GoatCounter without sending any names.
+
+---
+
+## 12-31 22:18
+
+~~~~text
+The plan is OK and add this "Launches are counted anonymously."
+~~~~
+
+**What this does:** Approves the plan, so each launch is now counted once per page load without the name, with a small footer note that says so.
+
+---
