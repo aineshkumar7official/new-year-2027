@@ -65,17 +65,6 @@ body {
   pointer-events: none;
 }
 
-.drifts {
-  position: fixed;
-  inset: auto 0 0;
-  width: 100%;
-  height: 16vh;
-  pointer-events: none;
-}
-
-.drift-back  { fill: rgb(143 216 255 / 0.10); }
-.drift-front { fill: rgb(143 216 255 / 0.16); }
-
 /* ---------- Greeting (phone sizes; clamp() grows them for desktop) ---------- */
 main {
   position: relative; /* keeps the text above the snow */
@@ -158,6 +147,11 @@ main {
   height: 100%;
 }
 
+/* Dark outline, so the directions stay readable over the trees */
+#stage-title {
+  text-shadow: 0 0 3px var(--navy), 0 0 8px var(--navy), 0 0 16px var(--navy);
+}
+
 /* Text and button sit in front of the canvas */
 .stage > :not(.scene),
 .card {
@@ -222,13 +216,154 @@ main {
   visibility: hidden;
 }
 
-/* Secondary style, for Replay */
-.stage[data-phase="hit"] .button {
+/* The hit needs only "Bullseye!", and the finale has its own text */
+.stage[data-phase="hit"] .button,
+.stage[data-phase="finale"] > :not(.scene) {
+  visibility: hidden;
+}
+
+/* ---------- Finale ---------- */
+.stage,
+.finale {
+  grid-area: 1 / 1; /* same spot, so the finale sits over the scene */
+}
+
+.finale {
+  padding: 1.5rem 1.25rem 12vh;
+}
+
+.greeting:focus {
+  outline: none; /* focused only so screen readers announce it */
+}
+
+.finale .name {
+  position: relative;
+  text-shadow: 0 0 0.06em var(--navy), 0 0 0.3em rgb(143 216 255 / 0.6);
+}
+
+/* A copy of the name that flashes in each firework's color */
+.finale .name::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding: inherit;
+  color: var(--burst, var(--gold));
+  text-shadow: 0 0 0.35em var(--burst, var(--gold));
+  opacity: 0;
+}
+
+.finale .message {
+  text-shadow: 0 0 0.15em var(--navy), 0 0 0.5em var(--navy);
+}
+
+.resolution {
+  max-width: min(100%, 40rem);
+  margin: 1rem auto 0;
+  color: var(--snow);
+  font-size: clamp(1.375rem, 1.15rem + 1.1vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.resolution b {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 0.15em;
+  color: var(--ice);
+  font-size: 0.7em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.words {
+  position: relative;
+  isolation: isolate; /* keeps the panel behind the words but above the fireworks */
+  width: 100%;
+}
+
+/* Dark, soft-edged panel: fireworks fade out before they reach the words */
+.words::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.5rem 0;
+  width: var(--panel, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: 40px;
+  background: rgb(11 21 48 / 0.88);
+  box-shadow: 0 0 32px 28px rgb(11 21 48 / 0.88);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.finale.lit .words::before {
+  opacity: 1;
+}
+
+.writer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The sparkler's drawing fades as the real name fades in */
+.finale.lit .writer {
+  opacity: 0;
+  transition-delay: 0.6s;
+}
+
+.button.secondary {
+  min-height: 48px;
+  margin-top: 1.5rem;
   border: 1.5px solid var(--ice);
   background: rgb(11 21 48 / 0.85);
   box-shadow: none;
   color: var(--snow);
   font-family: var(--font-text);
+  font-size: 1.0625rem;
+}
+
+/* Hidden until the name is written, then each part follows in turn */
+.finale > *,
+.finale > .button,
+.finale .name,
+.finale .message,
+.finale .resolution {
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1),
+    background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.finale:not(.lit) .name {
+  opacity: 0;
+}
+
+.finale:not(.lit) .message,
+.finale:not(.lit) .resolution,
+.finale:not(.lit) .button {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+.finale.lit .message {
+  transition-delay: 0.15s;
+}
+
+.finale.lit .resolution {
+  transition-delay: 0.4s;
+}
+
+.finale.lit .button {
+  transition-delay: 0.7s;
+}
+
+.finale.lit .button:is(:hover, :active, :focus-visible) {
+  transition-delay: 0s;
 }
 
 /* ---------- Popup ---------- */
@@ -378,6 +513,20 @@ main {
     transform: translateY(-2px);
     box-shadow: 0 0 44px rgb(255 209 102 / 0.65);
   }
+
+  /* Colors swap: dark on light instead of light on dark */
+  .button.secondary:hover {
+    border-color: var(--snow);
+    background: var(--snow);
+    color: var(--navy);
+    box-shadow: 0 0 32px rgb(143 216 255 / 0.7);
+  }
+}
+
+.button.secondary:active {
+  border-color: var(--snow);
+  background: var(--snow);
+  color: var(--navy);
 }
 
 .button:active {
@@ -388,6 +537,65 @@ main {
 .stage[data-phase="ready"][data-aligned="false"] .button:focus-visible {
   outline: 3px solid var(--ice);
   outline-offset: 4px;
+}
+
+/* ---------- Sound on and off ---------- */
+.mute {
+  position: fixed;
+  right: calc(0.75rem + env(safe-area-inset-right));
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1.5px solid var(--ice);
+  border-radius: 50%;
+  background: rgb(11 21 48 / 0.7);
+  color: var(--snow);
+  cursor: pointer;
+}
+
+.mute:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.mute svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mute .speaker {
+  fill: currentColor;
+}
+
+.mute[aria-pressed="false"] .cross,
+.mute[aria-pressed="true"] .waves {
+  display: none;
+}
+
+/* Sits just left of the mute button */
+.pause {
+  right: calc(0.75rem + 44px + 0.5rem + env(safe-area-inset-right));
+}
+
+.pause .bars {
+  stroke-width: 3;
+}
+
+.pause .play {
+  fill: currentColor;
+}
+
+.pause[data-paused="false"] .play,
+.pause[data-paused="true"] .bars {
+  display: none;
 }
 
 /* ---------- Phones held sideways ---------- */
@@ -430,8 +638,23 @@ main {
     margin-top: 0.5rem;
   }
 
+  .finale {
+    padding-block: 0.5rem;
+  }
+
+  .finale .name {
+    font-size: clamp(3.5rem, 25vh, 7rem);
+  }
+
+  .resolution {
+    margin-top: 0.375rem;
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
   .stage .button,
   .panel .button,
+  .button.secondary,
   .button {
     margin-top: 1rem;
   }
@@ -443,7 +666,10 @@ main {
   }
 
   .button,
-  .popup {
+  .popup,
+  .finale *,
+  .finale > .button,
+  .words::before {
     transition: none;
   }
 }
@@ -481,6 +707,7 @@ main {
 
 /* Leaves room for the switcher so it doesn't cover anything */
 .previewing .stage,
+.previewing .finale,
 .previewing .popup {
   padding-top: 4rem;
 }

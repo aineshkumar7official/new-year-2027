@@ -7,15 +7,14 @@
   <meta name="description" content="A New Year 2027 greeting, made just for you.">
   <title>Happy New Year 2027!</title>
   <link rel="stylesheet" href="style.css">
+  <!-- "async": sounds load on the side, so the page never waits for them -->
+  <script src="sounds.js" async></script>
+  <script src="music.js" async></script>
   <script src="script.js" defer></script>
 </head>
 <body>
   <!-- Decorative background, hidden from screen readers -->
   <canvas id="snow" class="snow" aria-hidden="true"></canvas>
-  <svg class="drifts" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-    <path class="drift-back" d="M0 90 C200 20 380 40 600 95 S1000 130 1200 50 V200 H0 Z"/>
-    <path class="drift-front" d="M0 140 C260 170 420 80 700 125 S1060 170 1200 115 V200 H0 Z"/>
-  </svg>
 
   <main>
     <!-- Main canvas: always on the page, waiting behind the popup -->
@@ -27,19 +26,42 @@
       <!-- Empty space that script.js measures to place the bow and target -->
       <div id="range" class="range"></div>
 
-      <!-- Shows the status: Not Ready, Launch, then Replay after the hit -->
+      <!-- Shows the status: Not Ready, then Launch -->
       <button id="launch" class="button" type="button" aria-disabled="true">Not Ready</button>
     </section>
 
-    <!-- The finale. Step 4 will show this with the fireworks.
+    <!-- The finale, in front of the fireworks.
          It is the only place the special name font appears, as a surprise -->
-    <section id="finale-screen" class="card" hidden>
-      <h1 class="greeting">
-        <span class="name" data-guest-name></span>
-        <span class="message">Happy New Year <span class="year">2027!</span></span>
-      </h1>
+    <section id="finale-screen" class="card finale" hidden>
+      <div class="words">
+        <h1 id="finale-title" class="greeting" tabindex="-1">
+          <span class="name" data-guest-name></span>
+          <span class="message">Happy New Year <span class="year">2027!</span></span>
+        </h1>
+        <p id="finale-resolution" class="resolution" hidden><b>My New Year’s Resolution:</b> <span></span></p>
+      </div>
+      <!-- The sparkler writes the name here, then the real text above takes over -->
+      <canvas id="writer" class="writer" aria-hidden="true"></canvas>
+      <button id="replay" class="button secondary" type="button">Replay</button>
     </section>
   </main>
+
+  <!-- Pauses the music and fireworks sounds; only shown in the finale -->
+  <button id="pause" class="mute pause" type="button" aria-label="Pause sound" data-paused="false" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="bars" d="M8.5 6v12M15.5 6v12"/>
+      <path class="play" d="M8 5.5v13L18.5 12z"/>
+    </svg>
+  </button>
+
+  <!-- Turns all sounds and music off and on -->
+  <button id="mute" class="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="speaker" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/>
+      <path class="waves" d="M15 9a4.2 4.2 0 0 1 0 6M17.5 6.5a7.8 7.8 0 0 1 0 11"/>
+      <path class="cross" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+    </svg>
+  </button>
 
   <!-- Popup. A <dialog> keeps taps and keyboard focus inside it for us -->
   <dialog id="popup" class="popup">
@@ -77,6 +99,7 @@
     <button type="button" data-view="name">Name</button>
     <button type="button" data-view="resolution">Resolution</button>
     <button type="button" data-view="canvas">Canvas</button>
+    <button type="button" data-view="finale">Finale</button>
   </nav>
 </body>
 </html>

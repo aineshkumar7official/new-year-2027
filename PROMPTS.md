@@ -199,3 +199,155 @@ Swap gold and green, green for getting nearer and gold for lined up and ready to
 **What this does:** Swaps the aiming colors: green for getting nearer and gold for lined up and ready to fire.
 
 ---
+
+## 12-31 14:52
+
+~~~~text
+Okay, now lets move on to the finale of looping fireworks, the name in the special font, Happy New Year and resolution.
+~~~~
+
+**What this does:** Builds the finale: looping fireworks that light up the name in the special font, the greeting, the resolution and a Replay button.
+
+---
+
+## 12-31 15:33
+
+~~~~text
+<pasted_content id="8c34">
+Okay, the final animation is cool, but there are some things to change
+
+Target Impact/Reveal
+1. Instead of the arrow moving upward after reaching the target, keep the target visible on screen so the arrow pierces/passes directly through the bullseye.
+2. As the arrow goes through the target, transition into revealing the user's name and message.
+
+Name Animation
+1. Animate the user's name so that a trail of sparkles writes out each letter one by one (like a sparkler drawing the text in the air)
+
+Typograhy/Visibility
+1. Increase the font size of the New Year's resolution text so it stands out clearly.
+2. Keep the fireworks animation in the background, ensuring they never obscure or reduce the readability of the name, message, or resolution text 
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Makes the arrow go through the bullseye into the finale, has a sparkler write the name letter by letter, enlarges the resolution and keeps the fireworks from covering the words.
+
+---
+
+## 12-31 15:47
+
+~~~~text
+<pasted_content id="8c34">
+Okay, the final animation is better, now just some design tweaks
+
+Arrow Target Sequence
+1. Make the arrow go straight/fast with a lot of light to the target
+2. Make the trees more visible in the desktop view 
+
+Name Animation
+1. Speed up the animation sequence for this
+
+Resolution text/space
+1. My New Year’s Resolution: In capital letters if the user decides to do it
+2. Space: add more trees in desktop view and have the lights flicker. 
+
+Replay button
+1. Make the replay button clearer on hover. Try the color invert effect. 
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Makes the arrow fly fast and straight with a bright beam of light, speeds up the name, adds more trees with flickering lights on desktop, labels the resolution in capitals and swaps the Replay button colors on hover.
+
+---
+
+## 12-31 15:56
+
+~~~~text
+<pasted_content id="8c34">
+
+That animation was wow; a few more design tweaks
+
+1. Reduce the lighting and speed of the arrow, but still make it straight
+2. Use a bow/arrow inspiration image for the bow/arrow design. 
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Slows and softens the arrow's flight while keeping it straight, and redraws the bow and arrow as carved wood with gold trim and gems, based on the inspiration image.
+
+---
+
+## 12-31 18:09
+
+~~~~text
+<pasted_content id="8c34">
+The bow/arrow looks good just needs a design tweak, and then add one other element 
+
+1. Restyle the bow and arrow so their colors, textures, and visual aesthetic seamlessly match the celebratory color of the environment
+2. Also, as the user drags the arrow back, it becomes brighter and has an energy-gaining effect. 
+3. Arrow Flight: Play a dynamic "whoosh" sound effect while the arrow travels toward the target, smoothly slowing down or pitching down the audio as the arrow decelerates upon reaching the target.
+4. Fireworks: Sync crisp fireworks burst/crackle sound effects with the background fireworks animation during the reveal.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Restyled the bow and arrow in the scene's night blue, snow and gold, made them gather glowing energy as the string is pulled, and added a whoosh that slows with the arrow, firework burst and crackle sounds, and a mute button.
+
+---
+
+## 12-31 18:23
+
+~~~~text
+<pasted_content id="8c34">
+Okay, the bow/arrow now looks good; the sound effects and animation just need a tweak
+
+1. Sound effects: 
+    1. Positioning Arrow: As the user is adjusting to target, have sound effects until it clicks. 
+    2. Power Up: When the arrow is being pushed back, have a sound effect
+    3. Enters target: Have one when the arrow hits the target as well
+    4. Festive Music: Have some chill background music as fireworks are lighting as well
+2. Arrow View: Raised Bow/Slight-Line Pov: I want this pov for arrow animation so it looks like it’s piercing through the target
+3. Target hit: As the arrow approaches the target, have the arrow go through it and be like the firework lighter on the page.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Changed the bow to a raised, sight-line view, made the arrow pierce the target and light the first fireworks in the sky, and added aiming, power-up and hit sounds plus a calm "Auld Lang Syne" in the background.
+
+---
+
+## 12-31 18:33
+
+~~~~text
+The music and arrow in fireworks is good but still want some changes. 1. The bow should be straight its currently angled. 2. When arrow is about to reach target than the bullseye should like open up and then go inside. 3. Have the arrow also write the name not just do the fireworks 4. Have a few fireworks be saying 2027 5. Also have a pause button on firework noise not just mute.
+~~~~
+
+**What this does:** Stood the bow straight up, made the bullseye open for the arrow, had the arrow itself write the name and burst into "2027", added more "2027" fireworks, and added a pause button for the music and fireworks sounds.
+
+---
+
+## 12-31 18:42
+
+~~~~text
+The animations and ending screen look great not just the bow/arrow. On final page arrow does not need to stay on the screen. Also have the arrow be aligned with the center of the bow and aim straight. When it is ready user should see the center of the fletching and when moving back the power up should show.
+~~~~
+
+**What this does:** Lined the arrow up with the center of the bow so you look from behind its feathers through a golden sight ring at the target, made the power-up show there, and removed the arrow from the final page.
+
+---
+
+## 12-31 18:52
+
+~~~~text
+All good, I just want to see the power-up, I want to see the string going back as well to really show the power-up. Also on final page the sparking animation and gone needs to be clearer. Also have a sound effect as names are being written.
+~~~~
+
+**What this does:** Made the bowstring visibly stretch back during the power-up, gave the arrow a clear glow-and-burst ending on the final page, and added a sparkler fizz with a harp note per letter while the name is written.
+
+---
+
+## 12-31 19:00
+
+~~~~text
+All good now just change the sound effect for when writing the name to something sort of handwriting like. Last change design wise to make
+~~~~
+
+**What this does:** Replaced the name-writing sound with a pencil on paper that follows each stroke.
+
+---
