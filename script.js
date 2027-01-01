@@ -596,12 +596,14 @@ const covered = (progress) => {
 const travelAt = (progress) => covered(progress) / covered(1);
 
 // Measures the screen and places everything for the moment before launch
-function getLayout() {
-  const width = stage.clientWidth;
-  const height = stage.clientHeight;
-  const w = range.offsetWidth;
-  const h = range.offsetHeight;
-  const top = range.offsetTop;
+const measureStage = () => ({
+  width: stage.clientWidth, height: stage.clientHeight,
+  w: range.offsetWidth, h: range.offsetHeight, top: range.offsetTop,
+});
+
+// "box" is the screen, or the Story picture
+function getLayout(box = measureStage()) {
+  const { width, height, w, h, top } = box;
   const centerX = width / 2;
   const horizon = top + h * 0.41; // leaves room above for the upright bow
   const focal = height - horizon; // how strongly things grow as they get closer
@@ -2763,6 +2765,7 @@ function endFinale() {
   finale.hidden = true;
   finale.classList.remove("lit");
   actions.classList.remove("shown");
+  hideInvite();
 }
 
 onScreenChange(() => {
@@ -2828,6 +2831,7 @@ function previewColor(name) {
   if (name === shownColor) return;
   shownColor = name;
   setTheme(name);
+  prepareStory(); // back to the chosen color: the picture may still need making
 }
 
 function markColor(name) {
@@ -2846,6 +2850,7 @@ markColor("Gold");
 function chooseColor(name) {
   markColor(name);
   previewColor(name);
+  prepareStory();
 }
 
 const isColorMenuOpen = () => colorButton.getAttribute("aria-expanded") === "true";
@@ -2900,8 +2905,10 @@ onScreenChange(() => closeColorMenu());
 
 // The name is written: show the other words, then the buttons and the footer
 function showWords() {
+  if (!finale.classList.contains("lit")) inviteTimer = setTimeout(showInvite, INVITE_WAITS);
   finale.classList.add("lit");
   actions.classList.add("shown");
+  prepareStory(1200); // after the words have faded in, so nothing stutters
 }
 
 document.getElementById("replay").addEventListener("click", () => {
@@ -3001,7 +3008,7 @@ function closeAndCopy(link) {
   return copyLink(link);
 }
 
-// ---------- Share window: "Send to a friend" or "Share link" ----------
+// ---------- Share window: "Send to a friend", "Share to Story" or "Share link" ----------
 
 const sharePopup = document.getElementById("share-popup");
 const shareChoice = document.getElementById("share-choice");
@@ -3060,6 +3067,313 @@ sharePopup.addEventListener("click", (event) => {
 sharePopup.addEventListener("close", () => {
   friendInput.value = "";
   clearFriendError();
+});
+
+// ---------- Share to Story: a picture of the final page ----------
+
+const STORY_WIDTH = 1080;
+const STORY_HEIGHT = 1920;
+const STORY_EDGE = 250; // pixels kept free of text at the top and bottom: Instagram's own buttons go there
+const STORY_NAME_FONT = '"Pesta Tahun Baru", "Cinzel Decorative", serif';
+const STORY_HANDLE = "@akpursuitsofficial";
+const STORY_STARS = Array.from({ length: 110 }, () => ({ x: random(0, 1), y: random(0, 0.75), size: random(1.5, 4.5), glow: random(0.35, 0.95) }));
+// Fully open fireworks around the words, clear of "2027". In pixels; colors are from FIREWORK_COLORS.
+const STORY_FIREWORKS = [
+  { x: 180, y: 135, size: 150, colors: [1, 2] },
+  { x: 895, y: 130, size: 155, colors: [3, 0] },
+  { x: 540, y: 120, size: 105, colors: [4, 2] },
+  { x: 120, y: 1075, size: 165, colors: [4, 0] },
+  { x: 965, y: 1060, size: 165, colors: [1, 3] },
+];
+const STORY_YEAR = { x: 540, y: 405, size: 345 }; // size: half its width
+const storyButtons = document.querySelectorAll(".share-story");
+const story = { key: "", file: null, timer: 0 };
+
+// Splits the name over one or two lines, whichever lets it be bigger
+function fitStoryName(context, name, maxWidth, maxSize) {
+  context.font = `100px ${STORY_NAME_FONT}`;
+  const fit = (lines) => {
+    const widest = Math.max(...lines.map((line) => context.measureText(line).width));
+    return { lines, size: Math.min(lines.length > 1 ? maxSize * 0.8 : maxSize, (maxWidth / widest) * 100) };
+  };
+  const parts = name.split(" ");
+  const choices = [fit([name])];
+  for (let i = 1; i < parts.length; i++) choices.push(fit([parts.slice(0, i).join(" "), parts.slice(i).join(" ")]));
+  let best = choices.reduce((a, b) => (b.size > a.size ? b : a));
+  if (best.size < 90) { // one very long word: break it in the middle
+    const letters = splitLetters(name);
+    const middle = Math.ceil(letters.length / 2);
+    best = fit([letters.slice(0, middle).join("").trim(), letters.slice(middle).join("").trim()]);
+  }
+  return best;
+}
+
+// A firework at its fullest, like a photo of one: rays that brighten towards a shining tip
+function paintStoryFirework(context, { x, y, size, colors }) {
+  const [main, second] = colors.map((i) => FIREWORK_COLORS[i]);
+  const glow = context.createRadialGradient(x, y, 0, x, y, size * 1.3);
+  glow.addColorStop(0, `rgb(${main} / 0.3)`);
+  glow.addColorStop(1, `rgb(${main} / 0)`);
+  context.fillStyle = glow;
+  context.fillRect(x - size * 1.3, y - size * 1.3, size * 2.6, size * 2.6);
+
+  context.lineCap = "round";
+  for (const [reach, count, color] of [[1, 28, main], [0.66, 20, second], [0.34, 12, main]]) {
+    const end = size * reach;
+    const ray = context.createRadialGradient(x, y, end * 0.25, x, y, end);
+    ray.addColorStop(0, `rgb(${color} / 0)`);
+    ray.addColorStop(1, `rgb(${color})`);
+    context.strokeStyle = ray;
+    context.fillStyle = `rgb(${color})`;
+    context.lineWidth = Math.max(2.5, size * 0.02);
+    for (let i = 0; i < count; i++) {
+      const angle = ((i + reach) / count) * Math.PI * 2;
+      const tipX = x + Math.cos(angle) * end;
+      const tipY = y + Math.sin(angle) * end + end * 0.06; // just starting to fall
+      context.beginPath();
+      context.moveTo(x, y);
+      context.quadraticCurveTo(x + Math.cos(angle) * end * 0.6, y + Math.sin(angle) * end * 0.6, tipX, tipY);
+      context.stroke();
+      if (i % 2) {
+        context.beginPath();
+        context.arc(tipX, tipY, size * 0.022, 0, Math.PI * 2);
+        context.fill();
+      } else drawSparkle(context, tipX, tipY, size * 0.07);
+    }
+  }
+}
+
+// "2027" in round, still sparks, so it reads clearly
+function paintStoryYear(context) {
+  const { x, y, size } = STORY_YEAR;
+  const [gold] = FIREWORK_COLORS;
+  const glow = context.createRadialGradient(0, 0, 0, 0, 0, size * 1.25);
+  glow.addColorStop(0, `rgb(${gold} / 0.28)`);
+  glow.addColorStop(1, `rgb(${gold} / 0)`);
+  context.save();
+  context.translate(x, y);
+  context.save();
+  context.scale(1, 0.36);
+  context.fillStyle = glow;
+  context.fillRect(-size * 1.25, -size * 1.25, size * 2.5, size * 2.5);
+  context.restore();
+  context.shadowColor = `rgb(${gold})`;
+  context.shadowBlur = 14;
+  [gold, yearGlow].forEach((color, group) => {
+    context.fillStyle = `rgb(${color})`;
+    context.beginPath();
+    getYearSparks().forEach((spark, i) => {
+      if (i % 2 !== group) return;
+      context.moveTo(spark.x * size + size * 0.0175, spark.y * size);
+      context.arc(spark.x * size, spark.y * size, size * 0.0175, 0, Math.PI * 2);
+    });
+    context.fill();
+  });
+  context.restore();
+}
+
+// Borrows the code that draws the final page, for a moment, to draw a 1080 x 1920 one.
+// Nothing here waits, so the real page never gets to draw in between.
+function paintStory() {
+  const canvas = makeCanvas(STORY_WIDTH, STORY_HEIGHT);
+  const context = canvas.getContext("2d");
+  const zoom = STORY_WIDTH / 390; // drawn like a phone screen, then enlarged
+  context.fillStyle = NAVY;
+  context.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
+  context.fillStyle = SNOW_COLOR;
+  for (const star of STORY_STARS) {
+    const besideYear = Math.abs(star.x * STORY_WIDTH - STORY_YEAR.x) > STORY_YEAR.size + 20;
+    if (!besideYear && Math.abs(star.y * STORY_HEIGHT - STORY_YEAR.y) < 130) continue; // keeps "2027" clean
+    context.globalAlpha = star.glow;
+    context.beginPath();
+    context.arc(star.x * STORY_WIDTH, star.y * STORY_HEIGHT, star.size, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.globalAlpha = 1;
+  STORY_FIREWORKS.forEach((firework) => paintStoryFirework(context, firework));
+  paintStoryYear(context);
+
+  const before = { scene, layout, rockets: fireworks.rockets, bursts: fireworks.bursts };
+  context.save();
+  context.scale(zoom, zoom);
+  try {
+    scene = context;
+    layout = getLayout({ width: 390, height: STORY_HEIGHT / zoom, w: 350, h: 480, top: 60 });
+    fireworks.rockets = [];
+    fireworks.bursts = [];
+    drawWorld("sky"); // the trees and snow, in front of the picture's own fireworks
+  } finally {
+    ({ scene, layout } = before);
+    fireworks.rockets = before.rockets;
+    fireworks.bursts = before.bursts;
+    context.restore();
+  }
+
+  paintStoryWords(context);
+  return canvas;
+}
+
+function paintStoryWords(context) {
+  const middle = STORY_WIDTH / 2;
+  const maxWidth = 940;
+  const { lines, size } = fitStoryName(context, guest.name, maxWidth, 300);
+  const greetingFont = (pixels) => `700 ${pixels}px "Cinzel Decorative", serif`;
+  const greeting = ["Happy New Year ", "2027!"];
+  context.font = greetingFont(100);
+  const greetingSize = Math.min(84, (maxWidth / context.measureText(greeting.join("")).width) * 100);
+  context.font = greetingFont(greetingSize);
+  const greetingWidths = greeting.map((text) => context.measureText(text).width);
+  const greetingWidth = greetingWidths[0] + greetingWidths[1];
+
+  // Name and greeting together, centered between the "2027" firework and the treetops
+  const nameTop = size * 0.32; // room for the stars above the letters
+  const total = nameTop + lines.length * size * 1.1 + greetingSize * 1.5;
+  const top = 800 - total / 2;
+
+  // The same dark, soft-edged panel as on the page
+  context.font = `${size}px ${STORY_NAME_FONT}`;
+  const panelWidth = Math.max(greetingWidth, ...lines.map((line) => context.measureText(line).width));
+  const navy = tint("11 21 48");
+  context.save();
+  context.fillStyle = `rgb(${navy} / 0.8)`;
+  context.shadowColor = `rgb(${navy})`;
+  context.shadowBlur = 90;
+  context.beginPath();
+  context.roundRect(middle - panelWidth / 2, top, panelWidth, total, 100);
+  context.fill();
+  context.restore();
+
+  context.textAlign = "center";
+  context.textBaseline = "alphabetic";
+  context.fillStyle = SNOW_COLOR;
+  context.shadowColor = `rgb(${tint("143 216 255")} / 0.6)`;
+  context.shadowBlur = size * 0.3;
+  lines.forEach((line, i) => context.fillText(line, middle, top + nameTop + (i + 0.82) * size * 1.1));
+
+  context.font = greetingFont(greetingSize);
+  context.textAlign = "left";
+  context.shadowColor = `rgb(${navy})`;
+  context.shadowBlur = greetingSize * 0.4;
+  const greetingY = top + total - greetingSize * 0.35;
+  context.fillText(greeting[0], middle - greetingWidth / 2, greetingY);
+  context.fillStyle = GOLD;
+  context.fillText(greeting[1], middle - greetingWidth / 2 + greetingWidths[0], greetingY);
+
+  // The handle, on a dark label so it stays readable over the snow
+  context.shadowBlur = 0;
+  context.font = "700 46px Quicksand, sans-serif";
+  const handleWidth = context.measureText(STORY_HANDLE).width + 72;
+  const handleBottom = STORY_HEIGHT - STORY_EDGE - 20;
+  context.fillStyle = `rgb(${navy} / 0.85)`;
+  context.beginPath();
+  context.roundRect(middle - handleWidth / 2, handleBottom - 88, handleWidth, 88, 44);
+  context.fill();
+  context.fillStyle = GOLD;
+  context.textAlign = "center";
+  context.fillText(STORY_HANDLE, middle, handleBottom - 29);
+}
+
+// Makes the picture ahead of time, because the share menu only opens right after a tap.
+// A change of name or color throws the old one away at once.
+function prepareStory(wait = 400) {
+  if (!finale.classList.contains("lit") || shownColor !== chosenColor) return;
+  const key = `${chosenColor} ${guest.name}`;
+  if (key === story.key) return; // ready, or on its way
+  Object.assign(story, { key, file: null });
+  for (const button of storyButtons) button.disabled = true;
+  clearTimeout(story.timer);
+  story.timer = setTimeout(makeStory, wait, key);
+}
+
+async function makeStory(key) {
+  await Promise.allSettled([
+    document.fonts.load('100px "Pesta Tahun Baru"', guest.name),
+    document.fonts.load('700 100px "Cinzel Decorative"', "Happy New Year 2027!"),
+    document.fonts.load("700 100px Quicksand", STORY_HANDLE),
+  ]);
+  // Replayed, or pointing at another color, meanwhile: it is made the next time around
+  if (key !== story.key) return;
+  if (!finale.classList.contains("lit") || shownColor !== chosenColor) {
+    story.key = "";
+    return;
+  }
+  const blob = await new Promise((done) => paintStory().toBlob(done, "image/png"));
+  if (key !== story.key || !blob) return;
+  story.file = new File([blob], "happy-new-year-2027.png", { type: "image/png" });
+  for (const button of storyButtons) button.disabled = false;
+}
+
+// Shares only the picture, so Instagram can show up in the share menu. Closing the menu
+// changes nothing. Where files can't be shared, the picture is downloaded.
+async function shareStory() {
+  const { file } = story;
+  if (!file) return;
+  const message = { files: [file] };
+  if (navigator.share && navigator.canShare?.(message)) {
+    try {
+      await navigator.share(message);
+      sharePopup.close();
+      closeInvite();
+      return;
+    } catch (error) {
+      // AbortError: they closed the share menu. InvalidStateError: it is already open.
+      if (error.name === "AbortError" || error.name === "InvalidStateError") return;
+    }
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  sharePopup.close();
+  closeInvite();
+  showShareStatus("Add this to your Instagram Story", 6);
+}
+
+for (const button of storyButtons) button.addEventListener("click", shareStory);
+
+// ---------- "Share your 2027": a small message above the buttons ----------
+
+const INVITE_WAITS = 4000; // milliseconds after the name is written
+const invite = document.getElementById("story-invite");
+let inviteClosed = false; // once closed, it stays away until the page is reloaded
+let inviteTimer = 0;
+
+// Picks the first shape that leaves the name, greeting and resolution uncovered
+function placeInvite() {
+  const box = words.getBoundingClientRect();
+  const middle = box.left + box.width / 2;
+  const gap = 4;
+  for (const shape of ["stack", "row", "side", "small"]) {
+    invite.dataset.shape = shape;
+    const { left, right, top } = invite.getBoundingClientRect();
+    const beside = right + gap <= middle - wordsWidth / 2 || left - gap >= middle + wordsWidth / 2;
+    if (left >= 0 && top >= gap && (beside || top >= box.bottom + gap)) return true;
+  }
+  return false; // no room at all: the Share button still has it
+}
+
+function showInvite() {
+  if (inviteClosed || !finale.classList.contains("lit")) return;
+  invite.classList.toggle("shown", placeInvite());
+}
+
+function hideInvite() {
+  clearTimeout(inviteTimer);
+  invite.classList.remove("shown");
+}
+
+function closeInvite() {
+  inviteClosed = true;
+  hideInvite();
+}
+
+document.getElementById("invite-close").addEventListener("click", () => {
+  closeInvite();
+  document.getElementById("share").focus({ preventScroll: true });
+});
+onScreenChange(() => {
+  if (invite.classList.contains("shown")) showInvite();
 });
 
 // ---------- Sparkler writing: draws the name one letter at a time ----------
