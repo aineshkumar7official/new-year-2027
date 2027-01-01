@@ -910,12 +910,25 @@ main {
   margin-inline: auto;
   border-radius: 20px;
   box-shadow: 0 6px 28px rgb(0 0 0 / 0.45);
-  animation: bar-in 0.5s ease backwards;
+}
+
+/* The bar and the footer wait until the name is written and the words have appeared.
+   Hidden also means they can't be tapped or reached with the keyboard. */
+.actions[data-phase="finale"]:not(.shown),
+.actions[data-phase="finale"]:not(.shown) ~ .credits {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.actions[data-phase="finale"].shown,
+.actions[data-phase="finale"].shown ~ .credits {
+  animation: bar-in 0.5s ease 1s backwards;
 }
 
 @keyframes bar-in {
   from {
     opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -1073,6 +1086,81 @@ main {
   outline: 2px solid rgb(var(--gold));
   outline-offset: -4px;
   border-radius: 10px;
+}
+
+/* ---------- Share window ---------- */
+.share-panel {
+  max-width: 28rem;
+  padding: clamp(1.5rem, 5vh, 2.5rem) clamp(1.25rem, 5vw, 2rem);
+}
+
+.share-panel .title {
+  padding-inline: 2.25rem; /* clear of the X */
+  font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.125rem);
+}
+
+.share-panel .button,
+.share-panel .action:not(.share-close) {
+  width: 100%;
+  min-height: 56px;
+  margin-top: 0.875rem;
+  padding-inline: 1rem;
+  font-size: 1.1875rem;
+}
+
+.share-panel .share-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 44px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.share-panel .field {
+  margin-top: clamp(0.75rem, 3vh, 1.25rem);
+}
+
+.share-panel .input {
+  min-height: 56px;
+  font-size: 1.375rem;
+}
+
+#share-popup #share-general {
+  padding-block: 0.625rem;
+  white-space: normal; /* the small line wraps on small phones */
+  border-radius: 28px;
+}
+
+/* "Send to a friend": two lines of words, then an arrow */
+#share-friend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 28px; /* rounder corners would cut into the words on small phones */
+  text-align: left;
+}
+
+#share-popup small {
+  display: block;
+  font-family: var(--font-text);
+  margin-top: 0.125rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+#share-friend svg {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- "Link copied!" ---------- */
@@ -1413,7 +1501,8 @@ main {
   .panel::before,
   .panel::after,
   .start,
-  .actions,
+  .actions[data-phase="finale"].shown,
+  .actions[data-phase="finale"].shown ~ .credits,
   .color-hint.shown {
     animation: none;
   }

@@ -10,8 +10,11 @@ const SITE_URL = "https://aineshkumar7official.github.io/new-year-2027/";
 // Leave it empty ("") to hide that link.
 const LINKTREE_URL = "https://linktr.ee/akpursuitsofficial";
 
-// The short message sent together with a link
+// The short message sent together with the general link
 const SHARE_MESSAGE = "Happy New Year 2027! Here is a little surprise for you:";
+
+// The message copied or shared together with each personal link from the link maker
+const PERSONAL_MESSAGE = "Happy New Year! Get your New Year wish from this link:";
 
 // Longer names are cut to this many letters in the greeting
 const MAX_NAME_LENGTH = 30;

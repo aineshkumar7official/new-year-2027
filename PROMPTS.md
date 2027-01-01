@@ -678,6 +678,7 @@ python3 $S/bounce.py &amp;&amp; node --check script.js &amp;&amp; git diff --sta
 **What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
 
 ---
+<<<<<<< Updated upstream
 
 ## 12-31 22:10
 
@@ -717,5 +718,157 @@ The plan is OK and add this "Launches are counted anonymously."
 ~~~~
 
 **What this does:** Approves the plan, so each launch is now counted once per page load without the name, with a small footer note that says so.
+
+---
+=======
+>>>>>>> Stashed changes
+
+## 12-31 22:32
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+Add a "2027" favicon (gold on navy, SVG plus PNG and
+apple-touch-icon). Make two 1200x630 covers: "Happy New Year
+2027! Make your wish" and "Your New Year wish is here". Add
+Open Graph and Twitter tags with full
+https://aineshkumar7official.github.io/new-year-2027/ URLs:
+the general cover in index.html, the personal one in the
+existing wish/index.html. Keep its redirect.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan for a 2027 icon and two link preview covers.
+
+---
+
+## 12-31 22:34
+
+~~~~text
+Yes this works. Also just make sure that with these link maker that aspect ratio and fill content is working right and scrolling animation that was fixed earlier.
+~~~~
+
+**What this does:** Approves the plan, so the icon, covers and preview tags are added, and the page size and steady name are checked again on links from the link maker.
+
+---
+
+## 12-31 22:39
+
+~~~~text
+<pasted_content id="8c34">
+Give me a short plan first and wait for my OK.
+
+On the final screen, make the Share button offer "Send to a
+friend" and "Send link". "Send to a friend" asks for a name,
+builds SITE_URL + wish/?to=Name&id=friend (URL-encoded) and
+shares it, with copy link as the fallback. Don't save or
+track the name.
+</pasted_content id="8c34">
+~~~~
+
+**What this does:** Asks for a plan to let Share send a personal link to a friend.
+
+---
+
+## 12-31 22:40
+
+~~~~text
+Yes plan is okay, remember to keep friends name anonymous as well.
+~~~~
+
+**What this does:** Approves the plan, so Share now offers "Send to a friend" and "Send link", and a friend's name is never saved or counted.
+
+---
+
+## 12-31 22:44
+
+~~~~text
+<task-notification>
+<task-id>buh940i2c</task-id>
+<tool-use-id>toolu_01CgRtDpvmBsS5Pj1rVQ9JG3</tool-use-id>
+<output-file>/private/tmp/claude-501/-Users-aineshkumar-Desktop-Projects-new-year-2027/de8a7472-3523-4a7a-b89a-194ad66d80f0/tasks/buh940i2c.output</output-file>
+<status>completed</status>
+<summary>Background command "cd /Users/aineshkumar/Desktop/Projects/new-year-2027; S=/private/tmp/claude-501/s/223058541733/scratchpad
+python3 - &lt;&lt;'E'
+s=open('script.js').read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,a; s=s.replace(a,b)
+r('''  shareStatusTimer = setTimeout(() =&gt; shareStatus.classList.remove("shown"), seconds * 1000);
+}
+''','''  shareStatusTimer = setTimeout(hideShareStatus, seconds * 1000);
+}
+
+// Also empties it once it has faded, because a link shown to copy by hand can have 
+
+... [2347 characters truncated] ...
+
+7].txt | sort | uniq -c; grep -o "fps [0-9]*" sp.txt | sort | uniq -c
+cd /Users/aineshkumar/Desktop/Projects/new-year-2027; grep -c "(pending" PROMPTS.md; git status -s; git merge-tree --write-tree HEAD origin/main &gt;/dev/null &amp;&amp; echo clean; open -a "Google Chrome" index.html" completed (exit code 0)</summary>
+</task-notification>
+~~~~
+
+**What this does:** Not a prompt: an automatic notice that a background command finished, so this entry can be deleted.
+
+---
+
+## 01-01 10:09
+
+~~~~text
+Okay today let's continue with this project. Right now, the last thing done yesterday was allowing users to make their own personal links and also the setup for myself to share with friends and family. First allowing users to share. When I click share button change the send link button to just be share then for send to a friend have a arrow saying create a personal link to share with others. Then for send to friend, have just the share button and when the share button is pressed say link copied. Now, for the link.html for each friend link I make also have a message attatched to link for me to copy which just says Happy New Year.
+~~~~
+
+**What this does:** Simplifies the Share window (a "Send to a friend" button with an arrow, a plain "Share" button, and a friend link that is copied with "Link copied!") and adds a "Happy New Year" message to each personal link in the link maker.
+
+---
+
+## 01-01 10:11
+
+~~~~text
+Can you open the link maker in chrome please
+~~~~
+
+**What this does:** Opens the link maker page in Chrome.
+
+---
+
+## 01-01 10:13
+
+~~~~text
+Okay last thing. In link html put ! with the Happy New Year, and also get your new year wish from the link something like that. Then on share specify that the share button below just is a share link so users know the difference.
+~~~~
+
+**What this does:** Changes the link maker message to "Happy New Year! Get your New Year wish from this link:" and labels the general button "Share link" with a line saying it is for anyone, without a name.
+
+---
+
+## 01-01 10:14
+
+~~~~text
+One more thing have the menu bar appear after the animation is complete.
+~~~~
+
+**What this does:** Makes the button bar and footer on the final page fade in only after the name is written and the words have appeared.
+
+---
+
+## 01-01 10:19
+
+~~~~text
+On mobile the trees aren't really visible, could you please make the trees more visible.
+~~~~
+
+**What this does:** Makes the trees easier to see on phones, with moonlight on them while aiming and a fuller forest above the button bar on the final page.
+
+---
+
+## 01-01 10:22
+
+~~~~text
+Have the trees just be a little bit higher on mobile.
+~~~~
+
+**What this does:** Moves the trees on the final page a little higher on phones.
 
 ---
